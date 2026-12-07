@@ -34,6 +34,10 @@ export async function POST(request: Request) {
     const publicId = String(form.get("publicId") ?? "").trim() || undefined;
     const file = form.get("file");
 
+    if (publicId && !/^[a-z0-9_-]{1,100}$/i.test(publicId)) {
+      return NextResponse.json({ error: "Invalid publicId" }, { status: 400 });
+    }
+
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }

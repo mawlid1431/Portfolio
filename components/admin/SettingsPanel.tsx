@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { ADMIN_PATH } from "@/lib/admin-path";
 import PasswordInput from "@/components/PasswordInput";
 import {
   btnDanger,
@@ -129,20 +130,25 @@ export default function SettingsPanel() {
   };
 
   const revokeSession = async (sessionId: string) => {
-    const res = await fetch("/api/auth/sessions", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ sessionId }),
-    });
-
-    const body = (await res.json()) as { loggedOut?: boolean; error?: string };
+    let res: Response;
+    let body: { loggedOut?: boolean; error?: string };
+    try {
+      res = await fetch("/api/auth/sessions", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ sessionId }),
+      });
+      body = (await res.json().catch(() => ({}))) as typeof body;
+    } catch {
+      return;
+    }
     if (!res.ok && !body.loggedOut) {
       return;
     }
 
     if (body.loggedOut) {
-      router.push("/unknown");
+      router.push(ADMIN_PATH);
       return;
     }
 

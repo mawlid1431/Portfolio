@@ -6,6 +6,7 @@ import GlassButton from "@/components/GlassButton";
 import PasswordInput from "@/components/PasswordInput";
 import ThemeToggle from "@/components/ThemeToggle";
 import { maskEmail } from "@/lib/mask-email";
+import { ADMIN_DASHBOARD_PATH, ADMIN_RESET_PATH, isAdminPath } from "@/lib/admin-path";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -19,9 +20,17 @@ export default function AdminLoginPage() {
   // Destination set by the middleware's ?next= param; only same-site paths allowed.
   const nextPath = () => {
     const next = new URLSearchParams(window.location.search).get("next");
-    return next && next.startsWith("/") && !next.startsWith("//")
-      ? next
-      : "/unknown/dashboard";
+    if (!next) return ADMIN_DASHBOARD_PATH;
+    try {
+      const url = new URL(next, window.location.origin);
+      // Same origin and inside the admin panel only (blocks "/\evil.com" tricks).
+      if (url.origin === window.location.origin && isAdminPath(url.pathname)) {
+        return `${url.pathname}${url.search}${url.hash}`;
+      }
+    } catch {
+      // fall through to the default
+    }
+    return ADMIN_DASHBOARD_PATH;
   };
 
   useEffect(() => {
@@ -179,7 +188,7 @@ export default function AdminLoginPage() {
               expires in 15 minutes.
             </p>
             <GlassButton
-              href={`/unknown/reset-password?email=${encodeURIComponent(forgotEmail)}`}
+              href={`${ADMIN_RESET_PATH}?email=${encodeURIComponent(forgotEmail)}`}
               variant="accent"
               size="md"
               className="mt-8"

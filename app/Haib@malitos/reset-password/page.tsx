@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import GlassButton from "@/components/GlassButton";
 import PasswordInput from "@/components/PasswordInput";
 import { useSubmitLock } from "@/lib/useSubmitLock";
+import { ADMIN_PATH } from "@/lib/admin-path";
 
 const codeClass =
   "w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-center text-2xl font-mono tracking-[0.45em] text-cream outline-none transition-colors focus:border-emerald-bright";
@@ -85,7 +86,7 @@ function ResetPasswordForm() {
       }
 
       setDone(true);
-      setTimeout(() => router.push("/unknown"), 2000);
+      setTimeout(() => router.push(ADMIN_PATH), 2000);
     }).catch((err: unknown) => {
       setError(err instanceof Error ? err.message : "Failed to reset password");
     });
@@ -166,7 +167,7 @@ function ResetPasswordForm() {
         </GlassButton>
 
         <Link
-          href="/unknown"
+          href={ADMIN_PATH}
           className="text-center text-xs text-cream-dim underline transition-colors hover:text-emerald-bright"
         >
           Back to sign in

@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import EmailPreviewPanel from "@/components/admin/EmailPreviewPanel";
 import { useAdminSession } from "@/lib/admin-hooks";
+import { ADMIN_PATH, ADMIN_DASHBOARD_PATH } from "@/lib/admin-path";
 
 export default function AdminEmailPreviewPage() {
   const router = useRouter();
   const { admin, loading } = useAdminSession();
 
   useEffect(() => {
-    if (!loading && !admin) router.replace("/unknown");
+    if (!loading && !admin) router.replace(ADMIN_PATH);
   }, [loading, admin, router]);
 
   if (loading) {
@@ -37,7 +38,7 @@ export default function AdminEmailPreviewPage() {
             </h1>
           </div>
           <Link
-            href="/unknown/dashboard"
+            href={ADMIN_DASHBOARD_PATH}
             className="text-xs text-cream-dim underline hover:text-emerald-bright"
           >
             Back to dashboard

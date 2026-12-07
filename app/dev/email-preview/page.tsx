@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import EmailPreviewPanel from "@/components/admin/EmailPreviewPanel";
+import { ADMIN_PATH } from "@/lib/admin-path";
 
 export default function DevEmailPreviewPage() {
   if (process.env.NODE_ENV === "production") {
@@ -23,7 +24,7 @@ export default function DevEmailPreviewPage() {
             </p>
           </div>
           <Link
-            href="/unknown"
+            href={ADMIN_PATH}
             className="text-xs text-cream-dim underline hover:text-emerald-bright"
           >
             Back to admin

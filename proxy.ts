@@ -6,6 +6,7 @@ import {
   getAllowedOrigins,
 } from "@/lib/api-cors";
 import { SESSION_COOKIE } from "@/lib/session-cookie";
+import { ADMIN_PATH, isAdminDashboardPath, isAdminPath } from "@/lib/admin-path";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -30,6 +31,7 @@ function buildCsp(nonce: string): string {
     `font-src 'self'`,
     // Convex realtime (https + wss), HIBP breach check, Cloudinary uploads.
     `connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://api.pwnedpasswords.com https://api.cloudinary.com`,
+    `frame-src 'self' https://*.convex.cloud`,
     `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
@@ -56,11 +58,18 @@ export function proxy(request: NextRequest) {
     return applyApiCorsHeaders(NextResponse.next(), request, allowedOrigins);
   }
 
+  // Some apps percent-encode "@" (%40); send those to the canonical admin URL.
+  if (isAdminPath(pathname) && /%40/i.test(pathname)) {
+    const canonical = request.nextUrl.clone();
+    canonical.pathname = pathname.replace(/%40/gi, "@");
+    return NextResponse.redirect(canonical);
+  }
+
   // Admin dashboard: require a session cookie before rendering.
-  if (pathname.startsWith("/unknown/dashboard")) {
+  if (isAdminDashboardPath(pathname)) {
     const session = request.cookies.get(SESSION_COOKIE)?.value;
     if (!session) {
-      const login = new URL("/unknown", request.url);
+      const login = new URL(ADMIN_PATH, request.url);
       login.searchParams.set("next", pathname);
       return NextResponse.redirect(login);
     }

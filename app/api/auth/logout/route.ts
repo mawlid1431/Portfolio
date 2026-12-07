@@ -7,8 +7,13 @@ import { getSessionTokenHash } from "@/lib/session-server";
 export async function POST() {
   const tokenHash = await getSessionTokenHash();
   if (tokenHash) {
-    const client = getConvexClient();
-    await client.mutation(api.auth.logout, { tokenHash });
+    try {
+      const client = getConvexClient();
+      await client.mutation(api.auth.logout, { tokenHash });
+    } catch (error) {
+      // Still clear the cookie below; the server session expires on its own.
+      console.error("Logout error:", error);
+    }
   }
 
   // Overwrite with an expired, matching-attribute cookie so the __Host- cookie

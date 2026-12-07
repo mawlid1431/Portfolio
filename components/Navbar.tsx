@@ -8,6 +8,7 @@ import { api } from "@/convex/_generated/api";
 import CvPreviewModal from "./CvPreviewModal";
 import GlassButton from "./GlassButton";
 import ThemeToggle from "./ThemeToggle";
+import { isAdminPath } from "@/lib/admin-path";
 
 const LINKS = [
   { label: "Home", href: "/" },
@@ -38,7 +39,7 @@ export default function Navbar() {
     };
   }, [open]);
 
-  if (pathname.startsWith("/unknown")) return null;
+  if (isAdminPath(pathname)) return null;
 
   const openCv = () => {
     setOpenForPath(null);

@@ -19,6 +19,7 @@ import CvPanel from "@/components/admin/CvPanel";
 import SettingsPanel from "@/components/admin/SettingsPanel";
 import { ADMIN_NAV, type AdminTab } from "@/lib/admin-nav";
 import { useAdminSession } from "@/lib/admin-hooks";
+import { ADMIN_PATH } from "@/lib/admin-path";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -27,12 +28,15 @@ export default function AdminDashboard() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && !admin) router.replace("/unknown");
+    if (!loading && !admin) router.replace(ADMIN_PATH);
   }, [loading, admin, router]);
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-    router.push("/unknown");
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    } finally {
+      router.replace(ADMIN_PATH);
+    }
   };
 
   if (loading) {

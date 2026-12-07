@@ -9,8 +9,11 @@ export default function JsonLd({ data, nonce }: JsonLdProps) {
   return (
     <script
       nonce={nonce}
+      suppressHydrationWarning
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
     />
   );
 }

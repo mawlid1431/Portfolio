@@ -51,3 +51,6 @@ next-env.d.ts
 
 # crash artifacts
 *.stackdump
+
+# Claude Code local settings
+.claude/

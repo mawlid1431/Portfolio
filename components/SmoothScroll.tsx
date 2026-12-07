@@ -3,6 +3,7 @@
 import { ReactNode, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import { isAdminPath } from "@/lib/admin-path";
 
 function shouldUseSmoothScroll(): boolean {
   if (typeof window === "undefined") return false;
@@ -15,8 +16,8 @@ function shouldUseSmoothScroll(): boolean {
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // The admin dashboard scrolls inside nested containers; Lenis would
-  // swallow the mouse wheel there, so it stays native on /unknown routes.
-  const isAdminRoute = pathname?.startsWith("/unknown") ?? false;
+  // swallow the mouse wheel there, so it stays native on admin routes.
+  const isAdminRoute = isAdminPath(pathname);
 
   useEffect(() => {
     if (isAdminRoute || !shouldUseSmoothScroll()) return;
