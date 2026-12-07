@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { checkRateLimit } from "./lib/rateLimit";
 import { getSessionByToken, requireSession } from "./lib/session";
+import { assertServerSecret } from "./lib/serverSecret";
 
 const messageValidator = v.object({
   _id: v.id("contactMessages"),
@@ -36,9 +37,11 @@ export const create = mutation({
     message: v.string(),
     rateLimitKey: v.string(),
     idempotencyKey: v.string(),
+    serverSecret: v.string(),
   },
   returns: v.id("contactMessages"),
   handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
     // Validate + bound sizes server-side (defense in depth — the route also
     // checks) to prevent oversized DB writes / email payloads and bad data.
     const name = args.name.trim();

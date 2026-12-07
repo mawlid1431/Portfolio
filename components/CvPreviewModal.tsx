@@ -93,12 +93,12 @@ export default function CvPreviewModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-cream/25 bg-ink-soft shadow-2xl sm:h-[88dvh] sm:rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream/15 px-4 py-3 sm:px-5">
+      <div className="relative z-10 flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-line bg-ink-soft shadow-2xl sm:h-[88dvh] sm:rounded-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <h2
               id="cv-preview-title"
-              className="font-display text-xl uppercase tracking-wide text-cream"
+              className="font-display text-xl font-bold tracking-[-0.02em] text-heading"
             >
               CV preview
             </h2>

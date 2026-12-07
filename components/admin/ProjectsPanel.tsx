@@ -302,7 +302,7 @@ export default function ProjectsPanel() {
                         className="aspect-square w-full object-cover"
                       />
                       {i === 0 && (
-                        <span className="absolute left-1.5 top-1.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-black">
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-on-secondary">
                           Cover
                         </span>
                       )}

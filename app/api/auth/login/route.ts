@@ -7,7 +7,7 @@ import {
   hashValue,
   rateLimitKey,
 } from "@/lib/auth";
-import { api, getConvexClient } from "@/lib/convex";
+import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
 
 export async function POST(request: Request) {
   try {
@@ -39,6 +39,7 @@ export async function POST(request: Request) {
       userAgent,
       ipHash: hashValue(ip),
       rateLimitKey: rateLimitKey("login", ip),
+      serverSecret: convexServerSecret(),
     });
 
     const cookieStore = await cookies();

@@ -5,7 +5,7 @@ import {
   rateLimitKey,
   resetTokenHash,
 } from "@/lib/auth";
-import { api, getConvexClient } from "@/lib/convex";
+import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
 import { sendEmail } from "@/lib/email";
 import { passwordResetCodeEmail } from "@/lib/email-templates";
 import { maskEmail } from "@/lib/mask-email";
@@ -31,6 +31,7 @@ export async function POST(request: Request) {
       email,
       tokenHash,
       rateLimitKey: rateLimitKey("forgot", `${ip}:${email}`),
+      serverSecret: convexServerSecret(),
     });
 
     // Send the code only when the account exists, but always return the same

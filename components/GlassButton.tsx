@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -10,10 +14,13 @@ import {
   type GlassButtonSize,
   type GlassButtonVariant,
 } from "@/lib/glass-button-classes";
+import Icon, { type IconName } from "./ui/Icon";
 
 type BaseProps = {
   variant?: GlassButtonVariant;
   size?: GlassButtonSize;
+  /** Optional leading icon; swaps places with the label on hover (reference micro-interaction). */
+  icon?: IconName;
   className?: string;
   children: ReactNode;
 };
@@ -43,14 +50,37 @@ function isExternal(href: string) {
 export default function GlassButton(props: GlassButtonProps) {
   const {
     variant = "primary",
-    size = "sm",
+    size = "md",
+    icon,
     className,
     children,
     ...rest
   } = props;
+  const [hovered, setHovered] = useState(false);
 
   const classes = cn(glassButtonClasses({ variant, size }), className);
-  const label = <span className="glass-btn-label">{children}</span>;
+  const hoverHandlers = icon
+    ? {
+        onMouseEnter: () => setHovered(true),
+        onMouseLeave: () => setHovered(false),
+      }
+    : {};
+
+  const content = icon ? (
+    <>
+      <motion.span layout className={cn("flex", hovered ? "order-1" : "order-0")}>
+        <Icon name={icon} size={18} />
+      </motion.span>
+      <motion.span
+        layout
+        className={cn("glass-btn-label", hovered ? "order-0" : "order-1")}
+      >
+        {children}
+      </motion.span>
+    </>
+  ) : (
+    <span className="glass-btn-label">{children}</span>
+  );
 
   if ("href" in props && props.href) {
     const { href, external, ...anchorRest } = rest as LinkProps;
@@ -62,23 +92,24 @@ export default function GlassButton(props: GlassButtonProps) {
           href={href}
           className={classes}
           {...anchorRest}
+          {...hoverHandlers}
           {...(isBlank ? { target: "_blank", rel: "noreferrer" } : {})}
         >
-          {label}
+          {content}
         </a>
       );
     }
     return (
-      <Link href={href} className={classes} {...anchorRest}>
-        {label}
+      <Link href={href} className={classes} {...anchorRest} {...hoverHandlers}>
+        {content}
       </Link>
     );
   }
 
   const { type = "button", ...buttonRest } = rest as ButtonProps;
   return (
-    <button type={type} className={classes} {...buttonRest}>
-      {label}
+    <button type={type} className={classes} {...buttonRest} {...hoverHandlers}>
+      {content}
     </button>
   );
 }

@@ -1,24 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "./useSectionProgress";
+import { useInView } from "framer-motion";
+import Reveal from "./Reveal";
+import CardGlow from "./ui/CardGlow";
+import SectionShell, { Container } from "./ui/SectionShell";
+import { STATS } from "@/lib/data";
 
-const STATS = [
-  { value: 30, suffix: "+", label: "Live projects in production" },
-  { value: 3, suffix: "+", label: "Years of experience" },
-  { value: 15, suffix: "+", label: "Happy clients" },
-  { value: 5, suffix: "+", label: "Global hackathons" },
-];
-
-function Counter({
-  target,
-  suffix,
-  start,
-}: {
-  target: number;
-  suffix: string;
-  start: boolean;
-}) {
+function Counter({ target, suffix, start }: { target: number; suffix: string; start: boolean }) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
@@ -37,48 +26,40 @@ function Counter({
   }, [start, target]);
 
   return (
-    <span className="font-display text-6xl text-emerald-bright md:text-8xl">
+    <span className="text-fill-linear tabular-nums">
       {value}
       {suffix}
     </span>
   );
 }
 
+/** Stat cards in the reference About-page style, with the count-up kept. */
 export default function Stats() {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, 0.4);
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
 
   return (
-    <section ref={ref} className="relative border-y border-emerald-glow/15">
-      {/* marquee backdrop */}
-      <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden opacity-[0.04]">
-        <div className="marquee-track flex shrink-0 whitespace-nowrap">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <span key={i} className="font-display px-8 text-[10rem]">
-              BUILD A STORY FOR EVERYDAY — BUILD A STORY FOR EVERYDAY —
-            </span>
+    <SectionShell ariaLabel="Key numbers" className="py-16 md:py-24">
+      <Container className="flex max-w-[1040px] flex-col items-center gap-10">
+        <div ref={ref} className="grid w-full grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {STATS.map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.1} className="h-full">
+              <div className="relative flex h-full flex-col items-center gap-1.5 overflow-hidden rounded-2xl border border-line bg-ink px-3 py-8 text-center shadow-card">
+                <p className="font-display text-4xl font-bold tracking-[-0.03em] text-heading md:text-5xl">
+                  <Counter target={s.value} suffix={s.suffix} start={inView} />
+                </p>
+                <p className="text-sm tracking-[-0.01em] text-cream/60">{s.label}</p>
+                <CardGlow />
+              </div>
+            </Reveal>
           ))}
         </div>
-      </div>
-
-      <div className="relative mx-auto grid max-w-6xl grid-cols-2 gap-12 px-6 py-28 md:grid-cols-4">
-        {STATS.map((s, i) => (
-          <div
-            key={s.label}
-            className="flex flex-col items-center gap-3 text-center"
-            style={{
-              opacity: inView ? 1 : 0,
-              transform: inView ? "translateY(0)" : "translateY(30px)",
-              transition: `all 0.7s cubic-bezier(0.22,1,0.36,1) ${i * 0.12}s`,
-            }}
-          >
-            <Counter target={s.value} suffix={s.suffix} start={inView} />
-            <span className="text-xs uppercase tracking-[0.25em] text-cream-dim">
-              {s.label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </section>
+        <Reveal>
+          <p className="font-display text-center text-xs tracking-[0.16em] text-cream/45 uppercase">
+            Build a story for everyday
+          </p>
+        </Reveal>
+      </Container>
+    </SectionShell>
   );
 }

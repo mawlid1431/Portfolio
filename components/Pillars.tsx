@@ -1,74 +1,65 @@
 "use client";
 
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import Portrait from "./Portrait";
-import { useSectionProgress } from "./useSectionProgress";
-
+import Reveal from "./Reveal";
+import CardGlow from "./ui/CardGlow";
+import SectionShell, { Container } from "./ui/SectionShell";
+import SectionBadge from "./ui/SectionBadge";
 import { PILLARS, IMAGES } from "@/lib/data";
 
-export default function Pillars({
-  workingSrc = IMAGES.working,
-}: {
-  workingSrc?: string;
-}) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const progress = useSectionProgress(sectionRef);
-
+/** "What I do" — the four pillars as reference ServiceCards beside the working photo. */
+export default function Pillars({ workingSrc = IMAGES.working }: { workingSrc?: string }) {
   return (
-    <section ref={sectionRef} className="relative h-[250vh] md:h-[400vh]">
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        {/* backdrop portrait — the builder */}
-        <div
-          className="absolute inset-y-0 right-0 w-full opacity-35 md:w-1/2 md:opacity-70"
-          style={{ transform: `scale(${1.05 + progress * 0.1})` }}
-        >
-          <Portrait
-            src={workingSrc}
-            alt="Mowlid at work"
-            className="h-full w-full"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/60 to-ink/10" />
+    <SectionShell id="what-i-do" className="py-24 md:py-32">
+      <Container className="flex flex-col gap-11">
+        <div className="flex flex-col items-center gap-6">
+          <Reveal>
+            <SectionBadge icon="zap">What I do</SectionBadge>
+          </Reveal>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
-          <p className="mb-10 text-xs uppercase tracking-[0.4em] text-emerald-bright">
-            What I do
-          </p>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <Reveal className="h-full">
+            <div className="relative h-72 overflow-hidden rounded-2xl border border-line bg-ink shadow-card sm:h-96 lg:h-full lg:min-h-[520px]">
+              <Portrait src={workingSrc} alt="Mowlid at work" className="h-full w-full" />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(to top, var(--ink) 0%, color-mix(in srgb, var(--ink) 30%, transparent) 45%, transparent 75%)",
+                }}
+              />
+            </div>
+          </Reveal>
 
-          <div className="flex flex-col gap-8 md:gap-10">
-            {PILLARS.map((p, i) => {
-              // each pillar owns an equal share of the scroll, revealed one at a time
-              const step = 0.8 / PILLARS.length;
-              const local = Math.min(
-                1,
-                Math.max(0, (progress - i * step) / (step * 0.8)),
-              );
-              return (
-                <div
-                  key={p.n}
-                  className="flex items-start gap-6 md:gap-10"
-                  style={{
-                    opacity: local,
-                    transform: `translateX(${(1 - local) * -60}px)`,
-                  }}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {PILLARS.map((p, i) => (
+              <Reveal key={p.n} delay={i * 0.1} className="h-full">
+                <motion.div
+                  whileHover={{ y: -6 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                  className="relative flex h-full flex-col gap-6 overflow-hidden rounded-2xl border border-line bg-ink p-6 shadow-card"
                 >
-                  <span className="font-display mt-1 text-xl text-emerald-glow/60 md:text-3xl">
+                  <span className="flex size-12 items-center justify-center rounded-lg bg-ink font-display text-base font-bold text-heading shadow-pill">
                     {p.n}
                   </span>
-                  <div>
-                    <h3 className="font-display text-2xl uppercase leading-tight md:text-5xl">
+                  <div className="flex flex-col gap-2.5">
+                    <h3 className="font-display text-lg leading-[1.25] font-bold tracking-[-0.02em] text-heading md:text-xl">
                       {p.title}
                     </h3>
-                    <p className="mt-2 max-w-lg text-sm text-cream-dim md:text-base">
+                    <p className="text-base leading-[1.6em] tracking-[-0.02em] text-cream/60">
                       {p.text}
                     </p>
                   </div>
-                </div>
-              );
-            })}
+                  <CardGlow />
+                </motion.div>
+              </Reveal>
+            ))}
           </div>
         </div>
-      </div>
-    </section>
+      </Container>
+    </SectionShell>
   );
 }

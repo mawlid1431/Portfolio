@@ -2,23 +2,11 @@ import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
 import { checkRateLimit } from "./lib/rateLimit";
 import { getSessionByToken, parseDeviceLabel } from "./lib/session";
+import { timingSafeEqualString } from "./lib/serverSecret";
 
 /** Hard ceiling even if the browser keeps a restored session cookie. */
 const SESSION_ABSOLUTE_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-/**
- * Length-independent constant-time string comparison. The Convex default
- * runtime has no `crypto.timingSafeEqual`, so accumulate differences over the
- * longer of the two lengths and never early-return.
- */
-function timingSafeEqualString(a: string, b: string): boolean {
-  const len = Math.max(a.length, b.length);
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < len; i++) {
-    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  }
-  return diff === 0;
-}
 
 export const checkRateLimitMutation = internalMutation({
   args: {

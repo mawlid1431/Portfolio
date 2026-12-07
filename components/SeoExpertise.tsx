@@ -1,39 +1,46 @@
 import Link from "next/link";
+import Reveal from "./Reveal";
+import SectionShell, { Container } from "./ui/SectionShell";
+import SectionBadge from "./ui/SectionBadge";
+import SectionHeading from "./ui/SectionHeading";
 import { expertiseHighlights } from "@/lib/seo-keywords";
 
 /** Crawlable expertise tags tied to real projects & experience */
 export default function SeoExpertise() {
   return (
-    <section
-      aria-label="Expertise and services"
-      className="border-b border-emerald-glow/10 py-12"
-    >
-      <div className="mx-auto max-w-5xl px-6">
-        <p className="text-center text-xs uppercase tracking-[0.35em] text-emerald-bright">
-          Expertise
-        </p>
-        <h2 className="font-display mt-3 text-center text-xl uppercase md:text-3xl">
-          Trending skills from my projects &amp; experience
-        </h2>
-        <p className="mx-auto mt-4 max-w-3xl text-center text-sm leading-relaxed text-cream-dim">
-          AI agents, intelligent CRM, nonprofit &amp; charity websites, fintech
-          billing, Umrah travel platforms, community apps, education sites, and
-          startup MVPs — built with Next.js, React, TypeScript, React Native,
-          Convex, OpenAI, Claude, and Stripe.
-        </p>
-        <ul className="mt-8 flex flex-wrap justify-center gap-3">
-          {expertiseHighlights.map((item) => (
-            <li key={item.label}>
-              <Link
-                href={item.href}
-                className="inline-block rounded-full border border-emerald-glow/25 bg-ink-soft/50 px-4 py-2 text-xs uppercase tracking-[0.12em] text-cream-dim transition-colors hover:border-emerald-bright/50 hover:text-emerald-bright"
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <SectionShell ariaLabel="Expertise and services" className="py-20 md:py-28">
+      <Container className="flex flex-col items-center gap-6 text-center">
+        <Reveal>
+          <SectionBadge icon="code">Expertise</SectionBadge>
+        </Reveal>
+        <Reveal>
+          <SectionHeading accent="projects & experience">
+            Trending skills from my
+          </SectionHeading>
+        </Reveal>
+        <Reveal>
+          <p className="mx-auto max-w-3xl text-base leading-[1.6em] tracking-[-0.02em] text-cream-dim">
+            AI agents, intelligent CRM, nonprofit &amp; charity websites, fintech
+            billing, Umrah travel platforms, community apps, education sites, and
+            startup MVPs — built with Next.js, React, TypeScript, React Native,
+            Convex, OpenAI, Claude, and Stripe.
+          </p>
+        </Reveal>
+        <Reveal className="w-full">
+          <ul className="mt-2 flex flex-wrap justify-center gap-2.5">
+            {expertiseHighlights.map((item) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  className="inline-flex items-center rounded-full border border-line bg-ink px-4 py-2 font-display text-xs tracking-[0.02em] text-cream/70 shadow-pill transition-colors duration-300 hover:border-line-strong hover:text-heading"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </Container>
+    </SectionShell>
   );
 }

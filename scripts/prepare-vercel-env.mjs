@@ -22,6 +22,10 @@ const SKIP_KEYS = new Set([
   "CONVEX_DEPLOYMENT",
   "NEXT_PUBLIC_CONVEX_SITE_URL",
   "CLOUDINARY_URL",
+  // Local seeding only; never ship admin credentials to Vercel.
+  "SEED_ADMIN_EMAIL",
+  "SEED_ADMIN_PASSWORD",
+  "SEED_ADMIN_NAME",
 ]);
 
 /** Always use production values on Vercel. */
@@ -90,5 +94,5 @@ console.log("Next steps:");
 console.log("  1. Vercel → Portfolio project → Settings → Environment Variables");
 console.log("  2. Delete old vars if you imported .env.local by mistake");
 console.log("  3. Import .env.vercel.import (Production environment)");
-console.log("  4. Set ADMIN_SETUP_KEY in Convex Dashboard → Production → Environment Variables");
+console.log("  4. Set ADMIN_SETUP_KEY and CONVEX_SERVER_SECRET (same values) in Convex Dashboard → Production → Environment Variables");
 console.log("  5. Redeploy");

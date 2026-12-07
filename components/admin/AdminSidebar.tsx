@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/ui/Logo";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
@@ -87,19 +88,12 @@ export default function AdminSidebar({
         )}
       >
         <div className={cn("min-w-0", iconOnly && "text-center")}>
-          <Link
-            href="/"
-            className={cn(
-              "font-display whitespace-nowrap text-[var(--admin-text)]",
-              iconOnly ? "text-lg" : "text-xl",
-            )}
-            title="MALITOS home"
-          >
-            M<span className="text-secondary">.</span>
-            {!iconOnly && (
-              <>
-                ALITOS<span className="text-secondary">.</span>
-              </>
+          <Link href="/" className="block w-fit py-1" title="Malitos home" aria-label="Malitos home">
+            {iconOnly ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/brand/malitos-mark-light.svg" alt="Malitos" width={76} height={40} className="h-5 w-auto" />
+            ) : (
+              <Logo className="h-7" />
             )}
           </Link>
           {!iconOnly && (

@@ -32,8 +32,8 @@ export default function Portrait({
       <div
         className={`flex items-center justify-center bg-gradient-to-b from-ink-soft to-ink ${className}`}
       >
-        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-emerald-glow/40">
-          <span className="font-display text-4xl text-emerald-bright">MH</span>
+        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-accent/40">
+          <span className="font-display text-4xl text-accent">MH</span>
         </div>
       </div>
     );

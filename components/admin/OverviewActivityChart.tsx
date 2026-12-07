@@ -12,7 +12,7 @@ export type ActivityPoint = {
 type SeriesKey = "messages" | "projects";
 
 const SERIES: Array<{ key: SeriesKey; label: string; color: string }> = [
-  { key: "messages", label: "Messages", color: "var(--emerald-bright)" },
+  { key: "messages", label: "Messages", color: "var(--accent)" },
   { key: "projects", label: "Projects", color: "var(--cream-dim)" },
 ];
 
@@ -177,7 +177,7 @@ export default function OverviewActivityChart({
             x2={layout.seriesPoints.messages[hoveredIndex]?.x ?? 0}
             y1={pad.top}
             y2={layout.baselineY}
-            stroke="color-mix(in srgb, var(--emerald-glow) 45%, transparent)"
+            stroke="color-mix(in srgb, var(--accent) 45%, transparent)"
             strokeDasharray="3 3"
           />
         ) : null}

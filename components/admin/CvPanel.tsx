@@ -100,7 +100,7 @@ export default function CvPanel() {
             ref={inputRef}
             type="file"
             accept={ACCEPTED}
-            className="block w-full text-sm text-cream-dim file:mr-4 file:rounded-xl file:border-0 file:bg-emerald-glow/15 file:px-4 file:py-2.5 file:text-xs file:font-bold file:uppercase file:tracking-[0.14em] file:text-emerald-bright"
+            className="block w-full text-sm text-cream-dim file:mr-4 file:rounded-xl file:border-0 file:bg-accent/15 file:px-4 file:py-2.5 file:text-xs file:font-bold file:uppercase file:tracking-[0.14em] file:text-accent"
           />
           <p className="mt-2 text-xs text-cream-dim">
             PDF, DOC, or DOCX · max 12 MB. New uploads replace the previous CV.
@@ -108,7 +108,7 @@ export default function CvPanel() {
         </div>
 
         {error ? <p className="text-xs text-red-400">{error}</p> : null}
-        {success ? <p className="text-xs text-emerald-bright">{success}</p> : null}
+        {success ? <p className="text-xs text-accent">{success}</p> : null}
 
         <div className="flex flex-wrap gap-3">
           <button type="submit" className={btnPrimary} disabled={uploading}>
@@ -129,7 +129,7 @@ export default function CvPanel() {
 
       {cv ? (
         <div className={cardClass}>
-          <p className="text-xs uppercase tracking-[0.25em] text-emerald-bright">
+          <p className="text-xs uppercase tracking-[0.25em] text-accent">
             Current CV
           </p>
           <p className="mt-3 font-medium text-cream">{cv.fileName}</p>

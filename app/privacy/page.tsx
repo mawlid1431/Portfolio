@@ -1,15 +1,16 @@
 import Footer from "@/components/Footer";
+import PageHeader from "@/components/ui/PageHeader";
+import SectionShell, { Container } from "@/components/ui/SectionShell";
 
 export const metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPage() {
   return (
-    <main className="pt-28">
-      <section className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="font-display text-5xl uppercase md:text-7xl">
-          Privacy <span className="text-emerald-bright">Policy</span>
-        </h1>
-        <div className="mt-10 flex flex-col gap-6 text-sm leading-relaxed text-cream-dim">
+    <main>
+      <SectionShell className="pt-36 pb-20 md:pt-40 md:pb-28">
+        <Container className="max-w-[860px]">
+          <PageHeader badgeIcon="shield" badge="Legal" title="Privacy" accent="Policy" />
+          <div className="relative mt-12 flex flex-col gap-6 overflow-hidden rounded-2xl border border-line bg-ink p-6 text-base leading-[1.7em] tracking-[-0.01em] text-cream-dim shadow-card sm:p-8">
           <p>
             This website does not collect personal data beyond what you choose
             to share when contacting me by email or through the contact form.
@@ -23,14 +24,15 @@ export default function PrivacyPage() {
             Questions? Reach out at{" "}
             <a
               href="mailto:malitmohamud@gmail.com"
-              className="text-emerald-bright underline"
+              className="text-heading underline decoration-line-strong underline-offset-4 hover:decoration-accent"
             >
               malitmohamud@gmail.com
             </a>
             .
           </p>
         </div>
-      </section>
+        </Container>
+      </SectionShell>
       <Footer />
     </main>
   );

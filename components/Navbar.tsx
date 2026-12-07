@@ -3,162 +3,179 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "convex/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
 import CvPreviewModal from "./CvPreviewModal";
 import GlassButton from "./GlassButton";
 import ThemeToggle from "./ThemeToggle";
+import Logo from "./ui/Logo";
 import { isAdminPath } from "@/lib/admin-path";
+import { cn } from "@/lib/cn";
 
 const LINKS = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Projects", href: "/projects" },
-  { label: "Get in touch", href: "/contact" },
 ];
+
+const CONTACT = { label: "Get in touch", href: "/contact" };
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+function MenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      {open ? (
+        <path d="M18 6L6 18M6 6L18 18" />
+      ) : (
+        <>
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const open = openForPath === pathname;
-  const [scrolled, setScrolled] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const cv = useQuery(api.cv.getPublic);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   if (isAdminPath(pathname)) return null;
 
+  const close = () => setOpenForPath(null);
   const openCv = () => {
-    setOpenForPath(null);
+    close();
     setCvOpen(true);
   };
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 pt-safe transition-all duration-500 ${
-          scrolled
-            ? "border-b border-emerald-glow/20 bg-ink/85 py-3 backdrop-blur-md"
-            : "bg-transparent py-5 md:pt-8"
-        }`}
+      <motion.header
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ type: "spring", stiffness: 125, damping: 50, mass: 1, delay: 0.5 }}
+        className="fixed inset-x-0 top-0 z-50 border-b-2 border-line bg-[var(--nav-bg)] pt-safe backdrop-blur-[12px]"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
-          <Link
-            href="/"
-            className="font-display text-2xl tracking-wide text-cream"
-          >
-            MALITOS<span className="text-emerald-bright">.</span>
-          </Link>
-
-          <nav className="hidden items-center gap-8 md:flex">
-            {LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={`text-xs uppercase tracking-[0.25em] transition-colors hover:text-emerald-bright ${
-                  pathname === l.href ? "text-emerald-bright" : "text-cream-dim"
-                }`}
-              >
-                {l.label}
-              </Link>
-            ))}
-            <GlassButton
-              type="button"
-              variant="accent"
-              size="sm"
-              onClick={openCv}
-            >
-              CV
-            </GlassButton>
-            <ThemeToggle />
-          </nav>
-
-          <div className="flex items-center gap-3 md:hidden">
-            <ThemeToggle />
+        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-4 pt-4 pb-3.5 sm:px-6 md:px-10 md:pt-5 md:pb-4">
+          <div className="flex items-center gap-3">
             <button
               type="button"
+              onClick={() => setOpenForPath(open ? null : pathname)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-nav"
-              onClick={() => setOpenForPath(open ? null : pathname)}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-xl"
+              className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-line text-cream/70 transition-colors hover:text-heading md:hidden"
             >
-              <span className="relative flex h-5 w-6 flex-col justify-center">
-                <span
-                  className={`absolute h-0.5 w-6 bg-cream transition-transform ${open ? "rotate-45" : "-translate-y-2"}`}
-                />
-                <span
-                  className={`absolute h-0.5 w-6 bg-cream transition-opacity ${open ? "opacity-0" : ""}`}
-                />
-                <span
-                  className={`absolute h-0.5 w-6 bg-cream transition-transform ${open ? "-rotate-45" : "translate-y-2"}`}
-                />
-              </span>
+              <MenuIcon open={open} />
             </button>
+
+            {/* brand clear-space: padding ≥ bracket height on every side */}
+            <Link href="/" onClick={close} aria-label="Malitos — home" className="block py-1">
+              <Logo className="h-6 sm:h-7 md:h-8" />
+            </Link>
+          </div>
+
+          <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+            {LINKS.map((l) => {
+              const active = isActive(pathname, l.href);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group relative text-sm font-medium tracking-[-0.01em] transition-colors duration-300",
+                    active ? "text-heading" : "text-cream/60 hover:text-heading",
+                  )}
+                >
+                  {l.label}
+                  <span
+                    className={cn(
+                      "absolute -bottom-1.5 left-0 h-px bg-heading transition-all duration-300",
+                      active
+                        ? "w-full opacity-80"
+                        : "w-0 opacity-0 group-hover:w-full group-hover:opacity-60",
+                    )}
+                  />
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              onClick={openCv}
+              className="group relative cursor-pointer text-sm font-medium tracking-[-0.01em] text-cream/60 transition-colors duration-300 hover:text-heading"
+            >
+              CV
+              <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-heading opacity-0 transition-all duration-300 group-hover:w-full group-hover:opacity-60" />
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <GlassButton href={CONTACT.href} icon="chat" className="hidden md:inline-flex">
+              {CONTACT.label}
+            </GlassButton>
           </div>
         </div>
-      </header>
 
-      {/* mobile drawer */}
-      {open && (
-        <button
-          type="button"
-          aria-label="Close menu backdrop"
-          className="fixed inset-0 z-40 bg-ink/60 backdrop-blur-sm md:hidden"
-          onClick={() => setOpenForPath(null)}
-        />
-      )}
-      <div
-        id="mobile-nav"
-        className={`fixed inset-x-0 top-0 z-[45] max-h-[100dvh] overflow-y-auto bg-ink/98 pb-safe pt-20 transition-transform duration-300 md:hidden ${
-          open ? "translate-y-0" : "-translate-y-full pointer-events-none"
-        }`}
-      >
-        <nav className="flex flex-col gap-2 px-6 py-4">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpenForPath(null)}
-              className={`min-h-12 rounded-xl px-4 py-3 font-display text-2xl uppercase transition-colors ${
-                pathname === l.href
-                  ? "bg-emerald-glow/10 text-emerald-bright"
-                  : "text-cream"
-              }`}
+        <AnimatePresence>
+          {open && (
+            <motion.nav
+              id="mobile-nav"
+              aria-label="Mobile"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden border-t border-line md:hidden"
             >
-              {l.label}
-            </Link>
-          ))}
-          <GlassButton
-            type="button"
-            variant="accent"
-            size="md"
-            className="mt-4 w-full"
-            onClick={openCv}
-          >
-            CV
-          </GlassButton>
-        </nav>
-      </div>
+              <div className="flex flex-col gap-1 px-4 py-3">
+                {[...LINKS, CONTACT].map((l) => {
+                  const active = isActive(pathname, l.href);
+                  return (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      onClick={close}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "rounded-lg px-3 py-3 text-sm font-medium transition-colors duration-200",
+                        active
+                          ? "bg-ink-soft text-heading"
+                          : "text-cream/60 hover:bg-ink-soft/50 hover:text-heading",
+                      )}
+                    >
+                      {l.label}
+                    </Link>
+                  );
+                })}
+                <GlassButton type="button" icon="file" onClick={openCv} className="mt-2 w-full">
+                  CV
+                </GlassButton>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </motion.header>
 
-      <CvPreviewModal
-        open={cvOpen}
-        onClose={() => setCvOpen(false)}
-        cv={cv}
-      />
+      <CvPreviewModal open={cvOpen} onClose={() => setCvOpen(false)} cv={cv} />
     </>
   );
 }

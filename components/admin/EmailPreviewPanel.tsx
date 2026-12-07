@@ -71,7 +71,7 @@ export default function EmailPreviewPanel({
             }}
             className={`rounded-full border px-4 py-2 text-xs transition-colors ${
               activeId === t.id
-                ? "border-emerald-bright/50 bg-emerald-glow/15 text-emerald-bright"
+                ? "border-accent/50 bg-accent/15 text-accent"
                 : "border-cream/15 text-cream-dim hover:border-cream/30 hover:text-cream"
             }`}
           >
@@ -153,7 +153,7 @@ export default function EmailPreviewPanel({
           <p
             className={`mt-3 text-xs ${
               sendStatus.startsWith("Test email sent")
-                ? "text-emerald-bright"
+                ? "text-accent"
                 : "text-red-400"
             }`}
             role="status"

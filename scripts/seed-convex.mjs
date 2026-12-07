@@ -57,6 +57,7 @@ await client.action("authActions:login", {
   userAgent: "seed-convex-script",
   ipHash: hashValue("seed-script"),
   rateLimitKey: "login:seed-script",
+  serverSecret: env.CONVEX_SERVER_SECRET ?? process.env.CONVEX_SERVER_SECRET ?? "",
 });
 
 console.log("Importing default CMS content…");

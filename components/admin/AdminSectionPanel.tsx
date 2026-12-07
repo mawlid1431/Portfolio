@@ -123,7 +123,7 @@ export function AdminStatCard({
         onClick={onClick}
         className={cn(
           "relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-cream/20 bg-ink-soft p-4 text-left transition-colors",
-          onClick && "cursor-pointer hover:border-emerald-glow/40",
+          onClick && "cursor-pointer hover:border-accent/40",
         )}
       >
         {accentColor ? (

@@ -1,5 +1,5 @@
 import type { Viewport } from "next";
-import { Anton, Manrope } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
@@ -8,15 +8,20 @@ import Grain from "@/components/Grain";
 import Navbar from "@/components/Navbar";
 import { getStructuredData, rootMetadata } from "@/lib/site-metadata";
 
-const anton = Anton({
-  weight: "400",
+// Malitos brand typefaces, self-hosted by next/font (no runtime Google request):
+// JetBrains Mono for headings/labels, Inter for body copy.
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  style: ["normal", "italic"],
   variable: "--font-display",
+  display: "swap",
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
+  display: "swap",
 });
 
 export const metadata = rootMetadata;
@@ -26,8 +31,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#070707" },
-    { media: "(prefers-color-scheme: light)", color: "#f4eee1" },
+    { media: "(prefers-color-scheme: dark)", color: "#04070d" },
+    { media: "(prefers-color-scheme: light)", color: "#eef1f6" },
   ],
 };
 
@@ -41,7 +46,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${manrope.variable}`}
+      className={`${jetbrainsMono.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
       <head>

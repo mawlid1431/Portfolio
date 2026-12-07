@@ -29,7 +29,7 @@ export default function AdminRowActions({
           onClick={onView}
           className={cn(
             iconBtnBase,
-            "border-secondary bg-secondary text-black hover:bg-secondary/90",
+            "border-secondary bg-secondary text-on-secondary hover:bg-secondary/90",
           )}
         >
           <IconEye className="h-4 w-4" />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const inputClass =
-  "w-full rounded-xl border border-cream/20 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-emerald-bright pr-14 md:text-sm md:pr-12";
+  "w-full rounded-xl border border-cream/20 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-accent pr-14 md:text-sm md:pr-12";
 
 export default function PasswordInput({
   id,
@@ -49,7 +49,7 @@ export default function PasswordInput({
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="absolute right-2 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg px-2 text-xs uppercase tracking-wider text-cream-dim transition-colors hover:text-emerald-bright"
+          className="absolute right-2 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg px-2 text-xs uppercase tracking-wider text-cream-dim transition-colors hover:text-accent"
           aria-label={show ? "Hide password" : "Show password"}
         >
           {show ? "Hide" : "Show"}

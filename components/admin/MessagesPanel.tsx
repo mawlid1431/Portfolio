@@ -128,7 +128,7 @@ export default function MessagesPanel() {
             meta={`${formatDate(m.createdAt)} · ${m.budget}`}
             badge={
               !m.read ? (
-                <span className="shrink-0 rounded-full bg-emerald-glow px-2 py-0.5 text-[10px] font-bold uppercase text-ink">
+                <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-ink">
                   New
                 </span>
               ) : undefined
@@ -136,7 +136,7 @@ export default function MessagesPanel() {
             className={
               m.read
                 ? undefined
-                : "border-emerald-glow/30 bg-emerald-glow/5"
+                : "border-accent/30 bg-accent/5"
             }
             onView={() => setViewItem(m)}
             onDelete={() => void remove({ tokenHash, messageId: m._id })}

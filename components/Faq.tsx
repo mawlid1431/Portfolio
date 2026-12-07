@@ -1,69 +1,113 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useInView } from "./useSectionProgress";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import GlassButton from "./GlassButton";
+import Reveal from "./Reveal";
+import CardGlow from "./ui/CardGlow";
+import Icon from "./ui/Icon";
+import SectionShell, { Container } from "./ui/SectionShell";
+import SectionBadge from "./ui/SectionBadge";
+import SectionHeading from "./ui/SectionHeading";
 import type { PublicFaq } from "@/lib/cms-server";
 
+function FaqItem({
+  faq,
+  open,
+  onToggle,
+  id,
+}: {
+  faq: PublicFaq;
+  open: boolean;
+  onToggle: () => void;
+  id: string;
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-[10px] border border-line bg-ink shadow-card">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={id}
+        className="relative z-10 flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left"
+      >
+        <span className="text-base tracking-[-0.02em] text-cream">{faq.q}</span>
+        <motion.span
+          animate={{ rotate: open ? -180 : 0 }}
+          transition={{ duration: 0.3 }}
+          className="shrink-0 text-cream/70"
+        >
+          <Icon name="chevronDown" size={18} />
+        </motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={id}
+            initial={{ height: 0, opacity: 0, filter: "blur(5px)" }}
+            animate={{ height: "auto", opacity: 1, filter: "blur(0px)" }}
+            exit={{ height: 0, opacity: 0, filter: "blur(5px)" }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="overflow-hidden"
+          >
+            <p className="px-5 pb-5 text-base leading-[1.6em] tracking-[-0.02em] text-cream/60">
+              {faq.a}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <CardGlow at="7.2% 6.1%" />
+    </div>
+  );
+}
+
+/** FAQ in the reference layout: contact card on the left, accordion on the right. */
 export default function Faq({ items }: { items: PublicFaq[] }) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, 0.15);
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [openIdx, setOpenIdx] = useState<number>(0);
 
   if (items.length === 0) return null;
 
   return (
-    <section ref={ref} className="py-32">
-      <div className="mx-auto max-w-4xl px-6">
-        <p className="text-xs uppercase tracking-[0.4em] text-emerald-bright">
-          Got questions?
-        </p>
-        <h2 className="font-display mt-4 text-5xl uppercase md:text-7xl">
-          FAQ
-        </h2>
-
-        <div className="mt-14 flex flex-col">
-          {items.map((f, i) => {
-            const open = openIdx === i;
-            return (
-              <div
-                key={f.q}
-                className="border-b border-cream/10"
-                style={{
-                  opacity: inView ? 1 : 0,
-                  transform: inView ? "translateY(0)" : "translateY(24px)",
-                  transition: `opacity 0.6s ease ${i * 0.08}s, transform 0.6s cubic-bezier(0.22,1,0.36,1) ${i * 0.08}s`,
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenIdx(open ? null : i)}
-                  className="flex min-h-12 w-full items-center justify-between gap-6 py-6 text-left"
-                >
-                  <span className="font-display text-lg uppercase md:text-2xl">
-                    {f.q}
-                  </span>
-                  <span
-                    className={`font-display text-2xl text-emerald-bright transition-transform duration-300 ${open ? "rotate-45" : ""}`}
-                  >
-                    +
-                  </span>
-                </button>
-                <div
-                  className={`grid transition-[grid-template-rows] duration-500 ease-out ${
-                    open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="pb-6 text-sm leading-relaxed text-cream-dim md:text-base">
-                      {f.a}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+    <SectionShell id="faq" className="py-24 md:py-32">
+      <Container className="flex flex-col gap-12">
+        <div className="flex flex-col items-center gap-6">
+          <Reveal>
+            <SectionBadge icon="help">Got questions?</SectionBadge>
+          </Reveal>
+          <Reveal>
+            <SectionHeading>FAQ</SectionHeading>
+          </Reveal>
         </div>
-      </div>
-    </section>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[380px_1fr]">
+          <Reveal>
+            <div className="relative flex flex-col items-center gap-5 overflow-hidden rounded-[20px] border border-line bg-ink p-8 text-center shadow-card">
+              <div className="flex size-12 items-center justify-center rounded-lg bg-ink shadow-pill">
+                <Icon name="help" size={24} className="text-cream" />
+              </div>
+              <p className="font-display text-xl leading-[1.2] font-bold tracking-[-0.02em] text-heading">
+                Got questions?
+              </p>
+              <GlassButton href="/contact" icon="chat">
+                Get in touch
+              </GlassButton>
+              <CardGlow />
+            </div>
+          </Reveal>
+
+          <Reveal className="flex flex-col gap-3">
+            {items.map((f, i) => (
+              <FaqItem
+                key={f.q}
+                id={`faq-panel-${i}`}
+                faq={f}
+                open={openIdx === i}
+                onToggle={() => setOpenIdx(openIdx === i ? -1 : i)}
+              />
+            ))}
+          </Reveal>
+        </div>
+      </Container>
+    </SectionShell>
   );
 }

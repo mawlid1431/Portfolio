@@ -6,6 +6,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { action } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { assertServerSecret } from "./lib/serverSecret";
 
 type LoginResult = {
   adminId: Id<"admins">;
@@ -70,6 +71,7 @@ export const login = action({
     userAgent: v.string(),
     ipHash: v.string(),
     rateLimitKey: v.string(),
+    serverSecret: v.string(),
   },
   returns: v.object({
     adminId: v.id("admins"),
@@ -77,6 +79,7 @@ export const login = action({
     name: v.string(),
   }),
   handler: async (ctx, args): Promise<LoginResult> => {
+    assertServerSecret(args.serverSecret);
     const allowed = await ctx.runMutation(internal.authMutations.checkRateLimitMutation, {
       key: args.rateLimitKey,
       limit: 10,
@@ -154,9 +157,11 @@ export const resetPassword = action({
     tokenHash: v.string(),
     newPassword: v.string(),
     rateLimitKey: v.string(),
+    serverSecret: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
     // Throttle the completion step per email, matching the verify step, so the
     // reset action can't be brute-forced directly against Convex.
     const allowed = await ctx.runMutation(

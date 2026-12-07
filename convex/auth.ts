@@ -4,6 +4,7 @@ import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { checkRateLimit } from "./lib/rateLimit";
 import { getSessionByToken, requireSession } from "./lib/session";
+import { assertServerSecret } from "./lib/serverSecret";
 
 export const logout = mutation({
   args: { tokenHash: v.string() },
@@ -112,11 +113,13 @@ export const requestPasswordReset = mutation({
     email: v.string(),
     tokenHash: v.string(),
     rateLimitKey: v.string(),
+    serverSecret: v.string(),
   },
   // Returns the admin email when one exists, else null — the caller responds
   // generically either way so the endpoint can't be used to enumerate admins.
   returns: v.union(v.object({ email: v.string() }), v.null()),
   handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
     // Rate-limit BEFORE the existence check so the check itself is throttled.
     const allowed = await checkRateLimit(ctx, args.rateLimitKey, 3, 60 * 60 * 1000);
     if (!allowed) {
@@ -150,9 +153,11 @@ export const verifyPasswordResetCode = mutation({
     tokenHash: v.string(),
     email: v.string(),
     rateLimitKey: v.string(),
+    serverSecret: v.string(),
   },
   returns: v.boolean(),
   handler: async (ctx, args) => {
+    assertServerSecret(args.serverSecret);
     // Per-email throttle (not IP-scoped) so rotating IPs can't help brute-force
     // the 6-digit code. On lockout, invalidate the live code entirely.
     const allowed = await checkRateLimit(

@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/ui/Logo";
 import Link from "next/link";
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -60,11 +61,11 @@ export default function AdminMobileNav({
               <div className="min-w-0">
                 <Link
                   href="/"
-                  className="font-display text-xl text-[var(--admin-text)]"
+                  className="block w-fit py-1"
+                  aria-label="Malitos home"
                   onClick={onClose}
                 >
-                  M<span className="text-secondary">.</span>ALITOS
-                  <span className="text-secondary">.</span>
+                  <Logo className="h-7" />
                 </Link>
                 <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--admin-text-faint)]">
                   Devmalitos CMS

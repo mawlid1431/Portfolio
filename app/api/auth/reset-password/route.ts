@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { rateLimitKey, resetTokenHash } from "@/lib/auth";
-import { api, getConvexClient } from "@/lib/convex";
+import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
 import { validatePasswordStrength } from "@/lib/password";
 
 export const runtime = "nodejs";
@@ -51,6 +51,7 @@ export async function POST(request: Request) {
       tokenHash: resetTokenHash(email, code),
       newPassword,
       rateLimitKey: rateLimitKey("reset-verify", email),
+      serverSecret: convexServerSecret(),
     });
 
     return NextResponse.json({ ok: true });

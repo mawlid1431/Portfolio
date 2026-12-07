@@ -1,46 +1,97 @@
 "use client";
 
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import GlassButton from "./GlassButton";
-import { useInView } from "./useSectionProgress";
+import Portrait from "./Portrait";
+import type { ReactNode } from "react";
+import { IMAGES } from "@/lib/data";
 
-export default function Finale() {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, 0.3);
+type Action = { label: string; href: string };
 
+const DEFAULT_HEADING = (
+  <>
+    Let&apos;s create
+    <br />
+    <span className="font-normal italic">something amazing</span>
+  </>
+);
+
+/**
+ * Closing call-to-action in the reference CtaBanner layout: copy left,
+ * stacked buttons right. Defaults are the home page's copy.
+ */
+export default function Finale({
+  mediaSrc = IMAGES.working,
+  eyebrow = "We are inspired",
+  heading = DEFAULT_HEADING,
+  body = "Reach out and let’s start building your vision — together.",
+  primary = { label: "Get in touch", href: "/contact" },
+  secondary = { label: "View work", href: "/projects" },
+}: {
+  mediaSrc?: string;
+  eyebrow?: string | null;
+  heading?: ReactNode;
+  body?: string | null;
+  primary?: Action;
+  secondary?: Action | null;
+}) {
   return (
-    <section ref={ref} className="relative overflow-hidden px-6 py-32">
-      <div className="orb absolute left-1/2 top-1/2 h-[60vh] w-[60vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-glow/10 blur-3xl" />
-
-      <div
-        className="relative z-10 mx-auto max-w-5xl rounded-3xl border border-emerald-glow/25 bg-ink-soft/60 px-8 py-20 text-center backdrop-blur md:py-28"
-        style={{
-          opacity: inView ? 1 : 0,
-          transform: inView ? "translateY(0)" : "translateY(40px)",
-          transition: "all 0.9s cubic-bezier(0.22,1,0.36,1)",
-        }}
+    <section aria-labelledby="cta-heading" className="bg-ink px-4 pt-3 pb-20 sm:px-5 md:px-10 md:pb-24">
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        className="relative mx-auto flex min-h-[26rem] max-w-[1200px] flex-col justify-center overflow-clip rounded-[20px] border border-line bg-ink p-7 shadow-card sm:p-10 md:p-16"
       >
-        <p className="text-xs uppercase tracking-[0.4em] text-emerald-bright">
-          We are inspired
-        </p>
-        <h2 className="font-display mt-6 text-5xl uppercase leading-none md:text-8xl">
-          Let&apos;s create
-          <br />
-          <span className="text-emerald-bright">something amazing</span>
-        </h2>
-        <p className="mx-auto mt-6 max-w-xl text-sm text-cream-dim md:text-base">
-          Reach out and let&apos;s start building your vision — together.
-        </p>
-
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-          <GlassButton href="/contact" variant="accent" size="md">
-            Get in touch
-          </GlassButton>
-          <GlassButton href="/projects" variant="ghost" size="md">
-            View work
-          </GlassButton>
+        <div aria-hidden className="absolute inset-0 z-0 overflow-hidden rounded-[inherit]">
+          <Portrait
+            src={mediaSrc}
+            alt=""
+            className="h-full w-full scale-[1.02] opacity-[0.42] grayscale"
+          />
         </div>
-      </div>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, color-mix(in srgb, var(--ink) 94%, transparent) 0%, color-mix(in srgb, var(--ink) 78%, transparent) 42%, color-mix(in srgb, var(--ink) 28%, transparent) 100%), linear-gradient(180deg, color-mix(in srgb, var(--ink) 15%, transparent) 0%, color-mix(in srgb, var(--ink) 45%, transparent) 100%)",
+          }}
+        />
+
+        <div className="relative z-[2] flex w-full flex-col items-start gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+          <div className="min-w-0 flex-1">
+            {eyebrow && (
+              <p className="mb-8 font-display text-xs font-medium tracking-[0.12em] text-cream/60 uppercase sm:text-sm md:mb-12">
+                {eyebrow}
+              </p>
+            )}
+            <h2
+              id="cta-heading"
+              className="font-display text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.03em] text-heading"
+            >
+              <span className="text-fill-linear">{heading}</span>
+            </h2>
+            {body && (
+              <p className="mt-5 max-w-[33rem] text-base leading-relaxed text-cream/70 md:mt-6">
+                {body}
+              </p>
+            )}
+          </div>
+
+          <div className="flex w-full max-w-[12.5rem] flex-col gap-3">
+            <GlassButton href={primary.href} icon="chat" variant="accent" className="w-full">
+              {primary.label}
+            </GlassButton>
+            {secondary && (
+              <GlassButton href={secondary.href} icon="target" className="w-full">
+                {secondary.label}
+              </GlassButton>
+            )}
+          </div>
+        </div>
+      </motion.div>
     </section>
   );
 }

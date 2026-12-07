@@ -10,7 +10,7 @@ const baseClass =
 
 export const adminButtonVariants: Record<AdminButtonVariant, string> = {
   primary:
-    "border-secondary bg-secondary text-black font-semibold hover:bg-secondary/90",
+    "border-secondary bg-secondary text-on-secondary font-semibold hover:bg-secondary/90",
   muted:
     "border-[var(--border-subtle)] bg-[var(--input-bg)] text-[var(--admin-text)] hover:bg-[var(--admin-hover-bg)]",
   simple:

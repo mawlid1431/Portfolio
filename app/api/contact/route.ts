@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getClientIp, rateLimitKey } from "@/lib/auth";
-import { api, getConvexClient } from "@/lib/convex";
+import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
 import { sendEmail } from "@/lib/email";
 import { contactAdminEmail, contactUserEmail } from "@/lib/email-templates";
 import { createIdempotencyKey } from "@/lib/idempotency";
@@ -58,6 +58,7 @@ export async function POST(request: Request) {
       budget,
       message,
       rateLimitKey: rateLimitKey("contact", ip),
+      serverSecret: convexServerSecret(),
       idempotencyKey: body.idempotencyKey ?? createIdempotencyKey("contact"),
     });
 

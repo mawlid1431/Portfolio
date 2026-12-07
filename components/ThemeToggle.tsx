@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { glassButtonClasses } from "@/lib/glass-button-classes";
 import { cn } from "@/lib/cn";
+import Icon from "./ui/Icon";
 
 function subscribeToTheme(onStoreChange: () => void) {
   const observer = new MutationObserver(onStoreChange);
@@ -45,15 +46,12 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggle}
       aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
-      className={cn(glassButtonClasses({ variant: "ghost", size: "icon" }))}
+      className={cn(glassButtonClasses({ variant: "ghost", size: "icon" }), "border-line")}
     >
-      {mounted && (
-        <span className="text-base leading-none" aria-hidden>
-          {light ? "☾" : "☀"}
-        </span>
-      )}
+      {mounted && <Icon name={light ? "moon" : "sun"} size={18} />}
     </button>
   );
 }

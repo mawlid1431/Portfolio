@@ -9,10 +9,10 @@ import { useSubmitLock } from "@/lib/useSubmitLock";
 import { ADMIN_PATH } from "@/lib/admin-path";
 
 const codeClass =
-  "w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-center text-2xl font-mono tracking-[0.45em] text-cream outline-none transition-colors focus:border-emerald-bright";
+  "w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-center text-2xl font-mono tracking-[0.45em] text-cream outline-none transition-colors focus:border-accent";
 
 const inputClass =
-  "w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-sm text-cream outline-none transition-colors focus:border-emerald-bright";
+  "w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-sm text-cream outline-none transition-colors focus:border-accent";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -95,7 +95,7 @@ function ResetPasswordForm() {
   if (done) {
     return (
       <div className="text-center">
-        <p className="font-display text-4xl text-emerald-bright">✓</p>
+        <p className="font-display text-4xl text-accent">✓</p>
         <p className="mt-4 text-sm text-cream-dim">
           Password updated. Redirecting to sign in…
         </p>
@@ -168,7 +168,7 @@ function ResetPasswordForm() {
 
         <Link
           href={ADMIN_PATH}
-          className="text-center text-xs text-cream-dim underline transition-colors hover:text-emerald-bright"
+          className="text-center text-xs text-cream-dim underline transition-colors hover:text-accent"
         >
           Back to sign in
         </Link>
@@ -226,7 +226,7 @@ function ResetPasswordForm() {
           setVerifiedCode("");
           setError("");
         }}
-        className="text-center text-xs text-cream-dim underline transition-colors hover:text-emerald-bright"
+        className="text-center text-xs text-cream-dim underline transition-colors hover:text-accent"
       >
         Use a different code
       </button>
@@ -237,9 +237,9 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-6">
-      <div className="relative w-full max-w-md rounded-2xl border border-emerald-glow/25 bg-ink-soft/80 p-10 backdrop-blur">
+      <div className="relative w-full max-w-md rounded-2xl border border-accent/25 bg-ink-soft/80 p-10 backdrop-blur">
         <p className="font-display text-3xl">
-          MALITOS<span className="text-emerald-bright">.</span>
+          MALITOS<span className="text-accent">.</span>
         </p>
         <h1 className="mt-2 text-xs uppercase tracking-[0.3em] text-cream-dim">
           Reset password

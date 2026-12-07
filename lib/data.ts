@@ -156,6 +156,4 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
 ];
 
-/** @deprecated Use TESTIMONIALS instead */
-export const TESTIMONIAL = TESTIMONIALS[0];
 

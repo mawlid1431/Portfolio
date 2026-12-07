@@ -12,4 +12,11 @@ export function getConvexClient(): ConvexHttpClient {
   return client;
 }
 
+/** Server-only secret proving calls come from this Next.js server. */
+export function convexServerSecret(): string {
+  const secret = process.env.CONVEX_SERVER_SECRET;
+  if (!secret) throw new Error("CONVEX_SERVER_SECRET is not set");
+  return secret;
+}
+
 export { api };

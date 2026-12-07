@@ -1,29 +1,30 @@
 "use client";
 
-import { ReactNode, useRef } from "react";
-import { useInView } from "./useSectionProgress";
+import type { ReactNode } from "react";
+import { motion } from "framer-motion";
 
-/** Fade-and-rise reveal when the element scrolls into view. */
+/**
+ * Scroll-triggered entrance from the reference: elements start 60px lower,
+ * fully transparent, then spring up into place once.
+ */
 export default function Reveal({
   children,
   delay = 0,
+  className,
 }: {
   children: ReactNode;
   delay?: number;
+  className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, 0.15);
-
   return (
-    <div
-      ref={ref}
-      style={{
-        opacity: inView ? 1 : 0,
-        transform: inView ? "translateY(0)" : "translateY(32px)",
-        transition: `opacity 0.7s ease ${delay}s, transform 0.7s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
-      }}
+    <motion.div
+      initial={{ opacity: 0, y: 60 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ type: "spring", stiffness: 125, damping: 30, mass: 1, delay }}
+      className={className}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

@@ -14,6 +14,7 @@ const required = [
   "SMTP_PASS",
   "CONTACT_TO",
   "ADMIN_SETUP_KEY",
+  "CONVEX_SERVER_SECRET",
   "NEXT_PUBLIC_SITE_URL",
 ];
 
@@ -21,6 +22,7 @@ const requiredLocal = ["NEXT_PUBLIC_CONVEX_URL", ...required];
 
 const convexDashboard = [
   "ADMIN_SETUP_KEY (Convex production environment — Settings → Environment Variables)",
+  "CONVEX_SERVER_SECRET (same value in Convex production env and Vercel)",
 ];
 
 const missing = (process.env.VERCEL === "1" ? required : requiredLocal).filter(

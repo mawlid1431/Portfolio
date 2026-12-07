@@ -145,7 +145,7 @@ export default function ScrollZoomReveal({
           style={{ gap: layout.gap }}
         >
           <p
-            className="shrink-0 whitespace-nowrap font-medium text-cream"
+            className="font-display shrink-0 whitespace-nowrap font-bold tracking-[-0.03em] text-heading"
             style={{
               width: layout.textWidth,
               textAlign: "right",
@@ -167,7 +167,7 @@ export default function ScrollZoomReveal({
             />
           </div>
           <p
-            className="shrink-0 whitespace-nowrap font-medium text-cream"
+            className="font-display shrink-0 whitespace-nowrap font-bold tracking-[-0.03em] text-heading"
             style={{
               width: layout.textWidth,
               textAlign: "left",
@@ -193,7 +193,7 @@ export default function ScrollZoomReveal({
         style={{ gap: layout.gap }}
       >
         <p
-          className="shrink-0 whitespace-nowrap font-medium text-cream"
+          className="font-display shrink-0 whitespace-nowrap font-bold tracking-[-0.03em] text-heading"
           style={{
             width: layout.textWidth,
             textAlign: "right",
@@ -221,7 +221,7 @@ export default function ScrollZoomReveal({
           <motion.button
             type="button"
             onClick={togglePlay}
-            className="absolute left-1/2 top-1/2 flex -translate-x-1/2 items-center justify-center gap-2.5 border-0 bg-transparent p-0 font-medium text-cream"
+            className="absolute left-1/2 top-1/2 flex -translate-x-1/2 items-center justify-center gap-2.5 border-0 bg-transparent p-0 font-display font-bold tracking-[-0.03em] text-white"
             style={{
               opacity: centerTextOpacity,
               y: centerTextY,
@@ -233,17 +233,17 @@ export default function ScrollZoomReveal({
               {playing ? "Pause" : buttonText}
             </span>
             <span
-              className="flex shrink-0 items-center justify-center rounded-full bg-cream text-ink"
+              className="flex shrink-0 items-center justify-center rounded-full bg-[#e4e9f2] text-[#04070d]"
               style={{ width: layout.playSize, height: layout.playSize }}
             >
               {playing ? (
                 <span className="flex gap-1">
-                  <span className="block h-4 w-1 rounded-sm bg-ink" />
-                  <span className="block h-4 w-1 rounded-sm bg-ink" />
+                  <span className="block h-4 w-1 rounded-sm bg-[#04070d]" />
+                  <span className="block h-4 w-1 rounded-sm bg-[#04070d]" />
                 </span>
               ) : (
                 <span
-                  className="relative left-0.5 border-y-[7px] border-l-[14px] border-y-transparent border-l-ink md:border-y-[10px] md:border-l-[20px]"
+                  className="relative left-0.5 border-y-[7px] border-l-[14px] border-y-transparent border-l-[#04070d] md:border-y-[10px] md:border-l-[20px]"
                   aria-hidden
                 />
               )}
@@ -252,7 +252,7 @@ export default function ScrollZoomReveal({
         </motion.div>
 
         <p
-          className="shrink-0 whitespace-nowrap font-medium text-cream"
+          className="font-display shrink-0 whitespace-nowrap font-bold tracking-[-0.03em] text-heading"
           style={{
             width: layout.textWidth,
             textAlign: "left",

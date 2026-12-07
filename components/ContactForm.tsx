@@ -7,7 +7,7 @@ import { createIdempotencyKey } from "@/lib/idempotency";
 import { useSubmitLock } from "@/lib/useSubmitLock";
 
 const inputClass =
-  "w-full rounded-xl border border-cream/20 bg-ink-soft px-5 py-4 text-base text-cream placeholder:text-cream-dim/60 outline-none transition-colors focus:border-emerald-bright md:text-sm";
+  "w-full rounded-[10px] border border-line bg-ink px-4 py-3.5 text-base text-cream shadow-card placeholder:text-cream/35 outline-none transition-colors focus:border-accent/60 md:text-sm";
 
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
@@ -48,15 +48,15 @@ export default function ContactForm() {
 
   if (sent) {
     return (
-      <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-emerald-glow/25 bg-ink-soft/70 p-12 text-center">
-        <span className="font-display text-6xl text-emerald-bright">✓</span>
-        <h2 className="font-display mt-6 text-3xl uppercase">Message sent</h2>
+      <div className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-line bg-ink p-12 text-center shadow-card">
+        <span className="flex size-14 items-center justify-center rounded-lg bg-ink font-display text-3xl text-accent shadow-pill">✓</span>
+        <h2 className="font-display mt-6 text-3xl font-bold tracking-[-0.03em] text-heading">Message sent</h2>
         <p className="mt-3 max-w-sm text-sm text-cream-dim">
           Thanks for reaching out — I&apos;ll get back to you at the email you
           provided. You can also write to me directly at{" "}
           <a
             href={`mailto:${SITE.email}`}
-            className="text-emerald-bright underline"
+            className="text-accent underline"
           >
             {SITE.email}
           </a>
@@ -77,13 +77,13 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-5 rounded-2xl border border-cream/10 bg-ink-soft/40 p-8"
+      className="relative flex flex-col gap-5 rounded-2xl border border-line bg-ink p-6 shadow-card sm:p-8"
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label
             htmlFor="name"
-            className="mb-2 block text-xs uppercase tracking-[0.25em] text-cream-dim"
+            className="mb-2 block font-display text-xs tracking-[0.12em] text-cream/55 uppercase"
           >
             Your name
           </label>
@@ -98,7 +98,7 @@ export default function ContactForm() {
         <div>
           <label
             htmlFor="email"
-            className="mb-2 block text-xs uppercase tracking-[0.25em] text-cream-dim"
+            className="mb-2 block font-display text-xs tracking-[0.12em] text-cream/55 uppercase"
           >
             Email
           </label>
@@ -116,7 +116,7 @@ export default function ContactForm() {
       <div>
         <label
           htmlFor="budget"
-          className="mb-2 block text-xs uppercase tracking-[0.25em] text-cream-dim"
+          className="mb-2 block font-display text-xs tracking-[0.12em] text-cream/55 uppercase"
         >
           Budget
         </label>
@@ -130,7 +130,7 @@ export default function ContactForm() {
       <div>
         <label
           htmlFor="message"
-          className="mb-2 block text-xs uppercase tracking-[0.25em] text-cream-dim"
+          className="mb-2 block font-display text-xs tracking-[0.12em] text-cream/55 uppercase"
         >
           Tell me about your project
         </label>

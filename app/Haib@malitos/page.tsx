@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/ui/Logo";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import GlassButton from "@/components/GlassButton";
@@ -112,16 +113,14 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center px-6">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-6">
       <div className="absolute right-4 top-4 z-10 pt-safe sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
-      <div className="orb absolute left-1/2 top-1/2 h-[50vh] w-[50vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-glow/10 blur-3xl" />
+      <div className="orb absolute left-1/2 top-1/2 h-[50vh] w-[50vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl" />
 
-      <div className="relative w-full max-w-md rounded-2xl border border-emerald-glow/25 bg-ink-soft/80 p-6 backdrop-blur sm:p-10">
-        <p className="font-display text-3xl">
-          MALITOS<span className="text-emerald-bright">.</span>
-        </p>
+      <div className="relative w-full max-w-md rounded-2xl border border-line bg-ink-soft/85 p-6 shadow-card backdrop-blur sm:p-10">
+        <Logo className="h-8" />
         <h1 className="mt-2 text-xs uppercase tracking-[0.3em] text-cream-dim">
           {mode === "login" ? "Admin panel" : "Reset password"}
         </h1>
@@ -142,7 +141,7 @@ export default function AdminLoginPage() {
                 required
                 autoComplete="username"
                 placeholder="admin@malitos.dev"
-                className="w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-emerald-bright md:text-sm"
+                className="w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-accent md:text-sm"
               />
             </div>
 
@@ -169,14 +168,14 @@ export default function AdminLoginPage() {
                 setMode("forgot");
                 setError("");
               }}
-              className="text-center text-xs text-cream-dim underline transition-colors hover:text-emerald-bright"
+              className="text-center text-xs text-cream-dim underline transition-colors hover:text-accent"
             >
               Forgot password?
             </button>
           </form>
         ) : forgotSent ? (
           <div className="mt-10 text-center">
-            <p className="font-display text-4xl tracking-[0.35em] text-emerald-bright">
+            <p className="font-display text-4xl tracking-[0.35em] text-accent">
               ••••••
             </p>
             <p className="mt-6 text-sm text-cream-dim">
@@ -202,7 +201,7 @@ export default function AdminLoginPage() {
                 setForgotSent(false);
                 setError("");
               }}
-              className="mt-4 block w-full text-xs uppercase tracking-[0.2em] text-emerald-bright underline"
+              className="mt-4 block w-full text-xs uppercase tracking-[0.2em] text-accent underline"
             >
               Back to sign in
             </button>
@@ -226,7 +225,7 @@ export default function AdminLoginPage() {
                 required
                 autoComplete="email"
                 placeholder="admin@malitos.dev"
-                className="w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-emerald-bright md:text-sm"
+                className="w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-accent md:text-sm"
               />
             </div>
 
@@ -246,7 +245,7 @@ export default function AdminLoginPage() {
                 setMode("login");
                 setError("");
               }}
-              className="text-center text-xs text-cream-dim underline transition-colors hover:text-emerald-bright"
+              className="text-center text-xs text-cream-dim underline transition-colors hover:text-accent"
             >
               Back to sign in
             </button>

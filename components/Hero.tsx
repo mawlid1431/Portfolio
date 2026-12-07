@@ -1,114 +1,101 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { motion } from "framer-motion";
 import Portrait from "./Portrait";
-import { useSectionProgress } from "./useSectionProgress";
-import { IMAGES } from "@/lib/data";
+import Icon from "./ui/Icon";
+import { SectionDivider } from "./ui/SectionShell";
+import { IMAGES, SITE } from "@/lib/data";
 
-const NAME = "MOWLID HAIBE";
-
-export default function Hero({ heroSrc = IMAGES.hero }: { heroSrc?: string }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const progress = useSectionProgress(sectionRef);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-
-  // letters track in across the first 60% of the scroll
-  const letterProgress = Math.min(1, progress / 0.6);
-  const visibleLetters = Math.floor(letterProgress * NAME.length);
-
-  // portrait "orbit": slight rotation + scale as you scroll
-  const rotate = (progress - 0.5) * 14; // -7deg → +7deg
-  const scale = 1 + progress * 0.12;
-  const parallaxY = progress * -60;
-
-  // subtitle + scroll cue fade
-  const subtitleOpacity = Math.min(1, Math.max(0, (progress - 0.55) / 0.25));
-  const cueOpacity = 1 - Math.min(1, progress / 0.2);
-
-  const onMouseMove = (e: React.MouseEvent) => {
-    const { innerWidth, innerHeight } = window;
-    setTilt({
-      x: (e.clientX / innerWidth - 0.5) * 8,
-      y: (e.clientY / innerHeight - 0.5) * -8,
-    });
-  };
-
+function StatusPill() {
   return (
-    <section
-      ref={sectionRef}
-      className="relative h-[220vh] md:h-[300vh]"
-      onMouseMove={onMouseMove}
-    >
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
-        {/* ambient emerald orbs */}
-        <div className="orb absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-emerald-glow/10 blur-3xl" />
-        <div
-          className="orb absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-emerald-glow/10 blur-3xl"
-          style={{ animationDelay: "-7s" }}
+    <div className="flex items-center gap-3">
+      <div className="relative flex size-3 items-center justify-center">
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 rounded-full bg-accent opacity-50"
+          animate={{ scale: [1, 2.1], opacity: [0.5, 0] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
         />
+        <span className="size-2 rounded-full bg-accent shadow-[0_0_20px_0_color-mix(in_srgb,var(--accent)_50%,transparent)]" />
+      </div>
+      <p className="font-display text-xs font-medium tracking-[0.04em] text-cream/80 uppercase sm:text-sm">
+        {SITE.role}
+      </p>
+    </div>
+  );
+}
 
-        {/* portrait */}
-        <div
-          className="relative z-10 will-change-transform"
-          style={{
-            transform: `perspective(1000px) rotateY(${rotate + tilt.x}deg) rotateX(${tilt.y}deg) translateY(${parallaxY}px) scale(${scale})`,
-            transition: "transform 0.15s ease-out",
-          }}
-        >
-          <div className="rim-glow relative h-[46vh] w-[32vh] overflow-hidden rounded-2xl border border-emerald-glow/30 md:h-[56vh] md:w-[40vh]">
-            <Portrait
-              src={heroSrc}
-              alt="Mowlid Haibe"
-              className="h-full w-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
-          </div>
-        </div>
+/**
+ * Home hero in the reference layout: grayscale media fading up behind a
+ * vignette, a centred radial-fill headline that scales in, and a scroll cue.
+ */
+export default function Hero({ heroSrc = IMAGES.hero }: { heroSrc?: string }) {
+  return (
+    <section id="hero" className="relative overflow-hidden bg-ink pt-20 pb-16 md:pb-20">
+      {/* grayscale background portrait, fades up like the reference video */}
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 60, mass: 1, delay: 0.8 }}
+        className="hero-photo absolute inset-x-0 top-0 -bottom-35 z-0 grayscale"
+      >
+        <Portrait
+          src={heroSrc}
+          alt=""
+          className="h-full w-full object-[center_20%]"
+        />
+      </motion.div>
 
-        {/* massive name — tracks in letter by letter */}
-        <h1
-          className="font-display pointer-events-none absolute z-20 flex select-none flex-wrap justify-center text-[11vw] leading-none tracking-tight sm:text-[10vw] md:text-[11vw]"
-          style={{ perspective: "600px" }}
-        >
-          {NAME.split("").map((ch, i) => (
-            <span
-              key={i}
-              className="inline-block"
-              style={{
-                opacity: i < visibleLetters ? 1 : 0,
-                animation:
-                  i < visibleLetters
-                    ? "letter-in 0.5s cubic-bezier(0.22,1,0.36,1) both"
-                    : "none",
-                textShadow:
-                  "0 0 40px color-mix(in srgb, var(--emerald-glow) 35%, transparent)",
-                whiteSpace: "pre",
-              }}
-            >
-              {ch}
-            </span>
-          ))}
-        </h1>
+      {/* vignette */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-10"
+        style={{
+          background:
+            "radial-gradient(75% 64% at 50% 50%, transparent 17.5%, var(--ink) 100%), linear-gradient(to bottom, transparent 70%, var(--ink) 100%)",
+        }}
+      />
 
-        {/* subtitle */}
-        <p
-          className="absolute bottom-[16%] z-20 max-w-xl px-6 text-center text-sm uppercase tracking-[0.3em] text-cream-dim md:text-base"
-          style={{ opacity: subtitleOpacity }}
-        >
-          Software Engineer &amp; AI Innovator — Malitos · Devmalitos portfolio
-        </p>
+      {/* bottom glow shape */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-62 left-1/2 z-20 h-[499px] w-[793px] max-w-[160vw] -translate-x-1/2 -rotate-[13deg] rounded-[10px] opacity-15"
+        style={{
+          background:
+            "radial-gradient(50% 50% at 50% 50%, var(--fill-from) 0%, transparent 100%)",
+        }}
+      />
+      <div className="relative z-20">
+        <div className="mx-auto flex min-h-[calc(100svh-160px)] w-full max-w-[1200px] flex-col items-center justify-center gap-4.5 px-5 pt-11 sm:px-10">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.6, ease: [0.67, 0.33, 0.23, 1.02] }}
+            className="flex flex-col items-center gap-6 py-10 md:py-14"
+          >
+            <StatusPill />
+            <h1 className="font-display text-center text-[44px] leading-[1.05] font-bold tracking-[-0.04em] text-heading sm:text-6xl md:text-[72px] lg:text-[88px]">
+              <span className="text-fill-radial">{SITE.name}</span>
+            </h1>
+            <p className="max-w-xl text-center text-base leading-[1.6em] tracking-[-0.02em] text-cream/85 md:text-lg">
+              {SITE.alias} · Devmalitos portfolio
+            </p>
+          </motion.div>
 
-        {/* scroll cue */}
-        <div
-          className="absolute bottom-8 z-20 flex flex-col items-center gap-2 text-emerald-bright"
-          style={{ opacity: cueOpacity }}
-        >
-          <span className="text-[10px] uppercase tracking-[0.4em]">
-            Scroll
-          </span>
-          <span className="block h-8 w-px animate-pulse bg-emerald-bright" />
+          <motion.a
+            href="#intro"
+            aria-label="Scroll to next section"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, rotate: 360 }}
+            transition={{ delay: 1.2, duration: 1 }}
+            whileHover={{ y: 6 }}
+            className="mt-4 flex size-12 items-center justify-center rounded-full border border-line text-cream/70 transition-colors hover:text-cream"
+          >
+            <Icon name="arrowDown" size={20} />
+          </motion.a>
         </div>
       </div>
+      <SectionDivider className="z-20" />
     </section>
   );
 }

@@ -14,7 +14,7 @@ export default function DevEmailPreviewPage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-display text-3xl">
-              MALITOS<span className="text-emerald-bright">.</span>
+              MALITOS<span className="text-accent">.</span>
             </p>
             <h1 className="mt-2 text-xs uppercase tracking-[0.3em] text-cream-dim">
               Email template preview
@@ -25,7 +25,7 @@ export default function DevEmailPreviewPage() {
           </div>
           <Link
             href={ADMIN_PATH}
-            className="text-xs text-cream-dim underline hover:text-emerald-bright"
+            className="text-xs text-cream-dim underline hover:text-accent"
           >
             Back to admin
           </Link>

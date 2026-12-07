@@ -1,15 +1,16 @@
 import Footer from "@/components/Footer";
+import PageHeader from "@/components/ui/PageHeader";
+import SectionShell, { Container } from "@/components/ui/SectionShell";
 
 export const metadata = { title: "Terms of Service" };
 
 export default function TermsPage() {
   return (
-    <main className="pt-28">
-      <section className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="font-display text-5xl uppercase md:text-7xl">
-          Terms of <span className="text-emerald-bright">Service</span>
-        </h1>
-        <div className="mt-10 flex flex-col gap-6 text-sm leading-relaxed text-cream-dim">
+    <main>
+      <SectionShell className="pt-36 pb-20 md:pt-40 md:pb-28">
+        <Container className="max-w-[860px]">
+          <PageHeader badgeIcon="file" badge="Legal" title="Terms of" accent="Service" />
+          <div className="relative mt-12 flex flex-col gap-6 overflow-hidden rounded-2xl border border-line bg-ink p-6 text-base leading-[1.7em] tracking-[-0.01em] text-cream-dim shadow-card sm:p-8">
           <p>
             All client work is delivered under a standard freelance agreement:
             you own the final deliverables once the project is paid in full.
@@ -24,7 +25,8 @@ export default function TermsPage() {
             respective owners and are displayed with permission.
           </p>
         </div>
-      </section>
+        </Container>
+      </SectionShell>
       <Footer />
     </main>
   );

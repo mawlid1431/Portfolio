@@ -153,7 +153,7 @@ export default function OverviewPanel({
       label: "Projects",
       value: stats.projects,
       hint: `${liveProjects} live · ${featuredProjects} featured`,
-      accentColor: "var(--emerald-bright)",
+      accentColor: "var(--accent)",
       sparkline: sparklineFromActivity(weekSpark, "projects"),
       tab: "projects" as AdminTab,
     },
@@ -169,7 +169,7 @@ export default function OverviewPanel({
       label: "Experience",
       value: stats.experiences,
       hint: "Roles & history on site",
-      accentColor: "var(--emerald-glow)",
+      accentColor: "var(--accent)",
       tab: "experience" as AdminTab,
     },
     {
@@ -204,8 +204,8 @@ export default function OverviewPanel({
       >
         <div className="space-y-4">
           <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-glow/30 bg-emerald-glow/10 px-2 py-0.5 text-[9px] font-medium uppercase tracking-wide text-emerald-bright">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-bright" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[9px] font-medium uppercase tracking-wide text-accent">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
               Live from database
             </span>
             <div className="inline-flex rounded-xl border border-cream/20 p-1">
@@ -216,7 +216,7 @@ export default function OverviewPanel({
                   onClick={() => setPeriod(value)}
                   className={
                     period === value
-                      ? "rounded-lg bg-emerald-glow/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-emerald-bright"
+                      ? "rounded-lg bg-accent/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-accent"
                       : "rounded-lg px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-cream-dim hover:text-cream"
                   }
                 >
@@ -272,7 +272,7 @@ export default function OverviewPanel({
               <h3 className="text-[13px] font-semibold text-cream">Get in touch</h3>
               <button
                 type="button"
-                className="text-[11px] uppercase tracking-[0.14em] text-emerald-bright hover:underline"
+                className="text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
                 onClick={() => onNavigate("messages")}
               >
                 View all
@@ -288,7 +288,7 @@ export default function OverviewPanel({
                     <p className={`font-medium ${m.read ? "text-cream-dim" : "text-cream"}`}>
                       {m.name}
                       {!m.read ? (
-                        <span className="ml-2 rounded-full bg-emerald-glow px-1.5 py-0.5 text-[9px] font-bold uppercase text-ink">
+                        <span className="ml-2 rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold uppercase text-ink">
                           New
                         </span>
                       ) : null}
@@ -315,7 +315,7 @@ export default function OverviewPanel({
               <h3 className="text-[13px] font-semibold text-cream">Featured projects</h3>
               <button
                 type="button"
-                className="text-[11px] uppercase tracking-[0.14em] text-emerald-bright hover:underline"
+                className="text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
                 onClick={() => onNavigate("projects")}
               >
                 View all

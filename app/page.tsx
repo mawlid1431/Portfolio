@@ -50,7 +50,7 @@ export default async function Home() {
       <Services />
       <Testimonial />
       <Faq items={faqs} />
-      <Finale />
+      <Finale mediaSrc={resolveSiteImage(images, "working", 1400)} />
       <Footer />
     </main>
   );

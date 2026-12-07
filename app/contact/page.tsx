@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/GlassButton";
 import Reveal from "@/components/Reveal";
+import CardGlow from "@/components/ui/CardGlow";
+import Icon from "@/components/ui/Icon";
+import PageHeader from "@/components/ui/PageHeader";
+import SectionShell, { Container } from "@/components/ui/SectionShell";
 import ContactForm from "@/components/ContactForm";
 import { SITE } from "@/lib/data";
 import { fetchPublicSocials } from "@/lib/cms-server";
@@ -24,91 +28,91 @@ export default async function ContactPage() {
   const workingSrc = resolveSiteImage(images, "working", 900);
 
   return (
-    <main className="pt-28">
-      <section className="mx-auto max-w-6xl px-6 py-16">
-        <Reveal>
-          <p className="text-xs uppercase tracking-[0.4em] text-emerald-bright">
-            Get in touch
-          </p>
-          <h1 className="font-display mt-4 text-5xl uppercase leading-none md:text-8xl">
-            Let&apos;s start <span className="text-emerald-bright">building</span>
-          </h1>
-        </Reveal>
+    <main>
+      <SectionShell className="pt-36 pb-20 md:pt-40 md:pb-28">
+        <Container className="flex flex-col gap-14 md:gap-16">
+          <PageHeader
+            badgeIcon="chat"
+            badge="Get in touch"
+            title="Let’s start"
+            accent="building"
+          />
 
-        <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.2fr]">
-          {/* info card */}
-          <Reveal delay={0.1}>
-            <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-emerald-glow/25 bg-ink-soft/70">
-              <div className="relative h-64">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={workingSrc}
-                  alt="Mowlid working"
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-soft to-transparent" />
-              </div>
-              <div className="flex flex-1 flex-col gap-6 p-8">
-                <div className="flex items-center gap-3">
-                  <span className="relative flex h-3 w-3">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-bright opacity-60" />
-                    <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-bright" />
-                  </span>
-                  <span className="text-xs uppercase tracking-[0.25em] text-emerald-bright">
-                    Available for hire
-                  </span>
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:gap-8">
+            {/* info card */}
+            <Reveal delay={0.1} className="h-full">
+              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-ink shadow-card">
+                <div className="relative h-56 sm:h-64">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={workingSrc}
+                    alt="Mowlid working"
+                    className="h-full w-full object-cover"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0"
+                    style={{ background: "linear-gradient(to top, var(--ink), transparent 70%)" }}
+                  />
                 </div>
-
-                <div>
-                  <p className="text-xs uppercase tracking-[0.3em] text-cream-dim">
-                    Email
-                  </p>
-                  <a
-                    href={`mailto:${SITE.email}`}
-                    className="mt-1 block text-lg transition-colors hover:text-emerald-bright"
-                  >
-                    {SITE.email}
-                  </a>
-                </div>
-
-                <div>
-                  <p className="text-xs uppercase tracking-[0.3em] text-cream-dim">
-                    Based in
-                  </p>
-                  <p className="mt-1 text-lg">
-                    {SITE.location} — working worldwide
-                  </p>
-                </div>
-
-                <div className="mt-auto">
-                  <p className="text-xs uppercase tracking-[0.3em] text-cream-dim">
-                    Find me on
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-3">
-                    {socials.map((s) => (
-                      <GlassButton
-                        key={s.label}
-                        href={s.href}
-                        external
-                        variant="ghost"
-                        size="sm"
-                        className="normal-case tracking-[0.15em]"
-                      >
-                        {s.label}
-                      </GlassButton>
-                    ))}
+                <div className="flex flex-1 flex-col gap-6 p-6 sm:p-8">
+                  <div className="flex items-center gap-3">
+                    <span className="relative flex size-3 items-center justify-center">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-50" />
+                      <span className="relative inline-flex size-2 rounded-full bg-accent" />
+                    </span>
+                    <span className="font-display text-xs tracking-[0.12em] text-cream/60 uppercase">
+                      Available for hire
+                    </span>
                   </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
 
-          {/* form */}
-          <Reveal delay={0.2}>
-            <ContactForm />
-          </Reveal>
-        </div>
-      </section>
+                  <div>
+                    <p className="flex items-center gap-2 font-display text-xs tracking-[0.12em] text-cream/45 uppercase">
+                      <Icon name="mail" size={14} /> Email
+                    </p>
+                    <a
+                      href={`mailto:${SITE.email}`}
+                      className="mt-1.5 block break-all text-lg text-heading transition-colors hover:text-accent"
+                    >
+                      {SITE.email}
+                    </a>
+                  </div>
+
+                  <div>
+                    <p className="flex items-center gap-2 font-display text-xs tracking-[0.12em] text-cream/45 uppercase">
+                      <Icon name="mapPin" size={14} /> Based in
+                    </p>
+                    <p className="mt-1.5 text-lg text-heading">
+                      {SITE.location} — working worldwide
+                    </p>
+                  </div>
+
+                  {socials.length > 0 && (
+                    <div className="mt-auto">
+                      <p className="font-display text-xs tracking-[0.12em] text-cream/45 uppercase">
+                        Find me on
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2.5">
+                        {socials.map((s) => (
+                          <GlassButton key={s.label} href={s.href} external size="sm">
+                            {s.label}
+                          </GlassButton>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <CardGlow />
+              </div>
+            </Reveal>
+
+            {/* form */}
+            <Reveal delay={0.2}>
+              <ContactForm />
+            </Reveal>
+          </div>
+        </Container>
+      </SectionShell>
 
       <Footer />
     </main>
