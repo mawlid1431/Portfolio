@@ -19,9 +19,13 @@ const brand = {
 const MONO = "'JetBrains Mono',Menlo,Consolas,'Courier New',monospace";
 const SANS = "Inter,Arial,Helvetica,sans-serif";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://malitos.tech"
-).replace(/\/$/, "");
+/** Links always go to the live site, even in emails sent from localhost. */
+const SITE_URL = "https://malitos.tech";
+/** The logo follows the running site so the local preview can load it. */
+const ASSET_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(
+  /\/$/,
+  "",
+);
 const SITE_LABEL = "malitos.tech";
 
 /** `title` and `accent` form the headline; `accent` is the one orange word. */
@@ -50,7 +54,7 @@ function layout({
     <tr><td align="center" style="padding:32px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border:1px solid ${brand.line};border-top:8px solid ${brand.orange};">
         <tr><td style="padding:32px 28px 0;">
-          <a href="${SITE_URL}" style="text-decoration:none;"><img src="${SITE_URL}/brand/malitos-wordmark-light-text.png" width="165" height="40" alt="&lt;malitos/&gt;" style="display:block;border:0;color:${brand.white};font-family:${MONO};font-size:22px;font-weight:bold;"></a>
+          <a href="${SITE_URL}" style="text-decoration:none;"><img src="${ASSET_URL}/brand/malitos-wordmark-light-text.png" width="165" height="40" alt="&lt;malitos/&gt;" style="display:block;border:0;color:${brand.white};font-family:${MONO};font-size:22px;font-weight:bold;"></a>
         </td></tr>
         <tr><td style="padding:28px 28px 20px;">
           <h1 style="margin:0;font-family:${MONO};font-size:24px;line-height:1.3;font-weight:bold;color:${brand.white};">${title} <span style="color:${brand.orange};">${accent}</span></h1>
@@ -128,7 +132,7 @@ export function contactUserEmail({ name }: { name: string }) {
       preheader: "I'll get back to you within 24–48 hours.",
       body,
     }),
-    text: `Hi ${name},\n\nThanks for reaching out. I've received your message and will reply within 24–48 hours.\n\nMy portfolio: ${SITE_URL}\n\nMowlid Haibe\n${SITE_LABEL}`,
+    text: `Hi ${name},\n\nThank you for getting in touch. I've received your message and will get back to you within 24–48 hours.\n\nMy portfolio: ${SITE_URL}\n\nMowlid Haibe\n${SITE_LABEL}`,
   };
 }
 
