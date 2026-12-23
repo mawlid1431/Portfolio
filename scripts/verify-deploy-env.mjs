@@ -68,6 +68,15 @@ if (process.env.ADMIN_SETUP_KEY === "devmalitos-setup") {
   console.error("\nADMIN_SETUP_KEY is still the dev default. Set a strong secret.");
 }
 
+const smtpPass = process.env.SMTP_PASS?.replace(/\s/g, "");
+const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+if (smtpPass && smtpHost === "smtp.gmail.com" && smtpPass.length !== 16) {
+  failed = true;
+  console.error(
+    `\nSMTP_PASS has ${smtpPass.length} characters; a Gmail app password has exactly 16. Copy it again.`,
+  );
+}
+
 if (process.env.NEXT_PUBLIC_SITE_URL?.includes("localhost")) {
   console.warn("\nWarning: NEXT_PUBLIC_SITE_URL points to localhost.");
 }

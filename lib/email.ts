@@ -13,6 +13,10 @@ function getTransporter() {
     port: Number(process.env.SMTP_PORT ?? 587),
     secure: false,
     auth: { user, pass },
+    // Fail well inside the routes' 30s limit (nodemailer waits minutes by default).
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 12_000,
   });
 }
 

@@ -62,25 +62,22 @@ export async function POST(request: Request) {
       idempotencyKey: body.idempotencyKey ?? createIdempotencyKey("contact"),
     });
 
+    // The message is already saved (and visible in the admin panel), so an email
+    // failure must not be reported to the visitor as a failed submission.
     const to = process.env.CONTACT_TO ?? process.env.SMTP_USER;
-    if (!to) {
-      return NextResponse.json(
-        { error: "Contact email is not configured." },
-        { status: 500 },
-      );
-    }
-
     const adminTemplate = contactAdminEmail({ name, email, budget, message });
     const userTemplate = contactUserEmail({ name });
 
-    await Promise.all([
-      sendEmail({
-        to,
-        replyTo: email,
-        subject: adminTemplate.subject,
-        text: adminTemplate.text,
-        html: adminTemplate.html,
-      }),
+    const results = await Promise.allSettled([
+      to
+        ? sendEmail({
+            to,
+            replyTo: email,
+            subject: adminTemplate.subject,
+            text: adminTemplate.text,
+            html: adminTemplate.html,
+          })
+        : Promise.reject(new Error("CONTACT_TO is not configured")),
       sendEmail({
         to: email,
         subject: userTemplate.subject,
@@ -88,6 +85,15 @@ export async function POST(request: Request) {
         html: userTemplate.html,
       }),
     ]);
+
+    for (const [i, result] of results.entries()) {
+      if (result.status === "rejected") {
+        console.error(
+          `Contact form: message saved, but the ${i === 0 ? "admin notification" : "visitor confirmation"} email failed:`,
+          result.reason,
+        );
+      }
+    }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
