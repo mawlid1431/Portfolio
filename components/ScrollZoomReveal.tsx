@@ -16,31 +16,22 @@ const LAYOUT = {
   desktop: {
     leftFont: "55px",
     textWidth: "250px",
-    centerFont: "56px",
-    playSize: 60,
     gap: "20px",
-    startWidth: "15vw",
-    startHeight: "5vh",
   },
   tablet: {
     leftFont: "40px",
     textWidth: "160px",
-    centerFont: "42px",
-    playSize: 52,
     gap: "16px",
-    startWidth: "15vw",
-    startHeight: "5vh",
   },
   mobile: {
     leftFont: "22px",
     textWidth: "100px",
-    centerFont: "26px",
-    playSize: 42,
     gap: "10px",
-    startWidth: "15vw",
-    startHeight: "5vh",
   },
 } as const;
+
+/** Tall (9:16) until the video reports its real shape. */
+const DEFAULT_RATIO = 9 / 16;
 
 type Props = {
   videoSrc: string;
@@ -62,8 +53,16 @@ export default function ScrollZoomReveal({
   const [screen, setScreen] = useState<Screen>("desktop");
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [viewport, setViewport] = useState({ w: 1280, h: 800 });
+  const [ratio, setRatio] = useState(DEFAULT_RATIO);
 
   const layout = LAYOUT[screen];
+
+  // Largest frame that shows the whole video (never cropped). Tall videos leave
+  // room for the navbar; wide ones can still reach both screen edges.
+  const maxHeight = viewport.h * 0.8;
+  const endWidth = Math.min(viewport.w, maxHeight * ratio);
+  const endHeight = endWidth / ratio;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -73,20 +72,28 @@ export default function ScrollZoomReveal({
   const rawWidth = useTransform(
     scrollYProgress,
     [0, 1],
-    [layout.startWidth, "100vw"],
+    [viewport.w * 0.15, endWidth],
   );
   const rawHeight = useTransform(
     scrollYProgress,
     [0, 1],
-    [layout.startHeight, "100vh"],
+    [viewport.h * 0.05, endHeight],
   );
-  const rawRadius = useTransform(scrollYProgress, [0, 1], [50, 0]);
+  const rawRadius = useTransform(scrollYProgress, [0, 1], [50, 20]);
 
   const width = useSpring(rawWidth, SPRING);
   const height = useSpring(rawHeight, SPRING);
   const borderRadius = useSpring(rawRadius, SPRING);
 
-  const centerTextOpacity = useTransform(scrollYProgress, [0.45, 0.6], [0, 1]);
+  // Function form on purpose: with ranges, framer-motion hands opacity to a
+  // native scroll timeline that tracks the whole page, not this section.
+  const centerTextOpacity = useTransform(scrollYProgress, (p) =>
+    Math.min(1, Math.max(0, (p - 0.45) / 0.15)),
+  );
+  // Phones have no room beside the full-size video, so the titles fade out.
+  const sideTextOpacity = useTransform(scrollYProgress, (p) =>
+    screen === "mobile" ? Math.min(1, Math.max(0, 1 - (p - 0.3) / 0.3)) : 1,
+  );
   const centerTextY = useTransform(scrollYProgress, [0.45, 0.6], [60, 0]);
 
   useEffect(() => {
@@ -99,7 +106,9 @@ export default function ScrollZoomReveal({
 
   useEffect(() => {
     const onResize = () => {
-      const w = window.innerWidth;
+      // Not innerWidth/innerHeight: phones inflate those when content overflows.
+      const { clientWidth: w, clientHeight: h } = document.documentElement;
+      setViewport({ w, h });
       if (w <= 810) setScreen("mobile");
       else if (w <= 1799) setScreen("tablet");
       else setScreen("desktop");
@@ -131,11 +140,19 @@ export default function ScrollZoomReveal({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    const readRatio = () => {
+      if (video.videoWidth && video.videoHeight) {
+        setRatio(video.videoWidth / video.videoHeight);
+      }
+    };
+    readRatio();
+    video.addEventListener("loadedmetadata", readRatio);
     video.muted = true;
     void video.play().catch(() => {
       /* autoplay blocked until user taps play */
     });
-  }, [videoSrc]);
+    return () => video.removeEventListener("loadedmetadata", readRatio);
+  }, [videoSrc, reducedMotion]);
 
   if (reducedMotion) {
     return (
@@ -154,12 +171,15 @@ export default function ScrollZoomReveal({
           >
             {leftText}
           </p>
-          <div className="relative h-[50vh] w-[50vw] shrink-0 overflow-hidden rounded-[25px]">
+          <div className="relative shrink-0 overflow-hidden rounded-[20px]"
+            style={{ width: endWidth * 0.7, height: endHeight * 0.7 }}
+          >
             <video
               ref={videoRef}
               src={videoSrc}
               poster={posterSrc}
-              className="absolute left-1/2 top-1/2 h-[100vh] w-[100vw] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover opacity-100"
+              className="absolute inset-0 h-full w-full object-cover"
+              controls
               muted
               loop
               playsInline
@@ -189,19 +209,20 @@ export default function ScrollZoomReveal({
       aria-label="About showreel"
     >
       <div
-        className="sticky top-0 flex h-screen items-center justify-center px-5"
+        className="sticky top-0 flex h-screen items-center justify-center overflow-hidden px-5"
         style={{ gap: layout.gap }}
       >
-        <p
+        <motion.p
           className="font-display shrink-0 whitespace-nowrap font-bold tracking-[-0.03em] text-heading"
           style={{
             width: layout.textWidth,
             textAlign: "right",
             fontSize: layout.leftFont,
+            opacity: sideTextOpacity,
           }}
         >
           {leftText}
-        </p>
+        </motion.p>
 
         <motion.div
           className="relative shrink-0 overflow-hidden"
@@ -211,7 +232,8 @@ export default function ScrollZoomReveal({
             ref={videoRef}
             src={videoSrc}
             poster={posterSrc}
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[100vh] w-[100vw] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover opacity-100"
+            className="pointer-events-none absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 object-cover"
+            style={{ width: endWidth, height: endHeight }}
             muted
             loop
             playsInline
@@ -221,29 +243,22 @@ export default function ScrollZoomReveal({
           <motion.button
             type="button"
             onClick={togglePlay}
-            className="absolute left-1/2 top-1/2 flex -translate-x-1/2 items-center justify-center gap-2.5 border-0 bg-transparent p-0 font-display font-bold tracking-[-0.03em] text-white"
-            style={{
-              opacity: centerTextOpacity,
-              y: centerTextY,
-              fontSize: layout.centerFont,
-            }}
+            className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center justify-center gap-2.5 rounded-full border border-white/20 bg-black/60 py-2 pl-5 pr-2 font-display text-sm font-bold text-white backdrop-blur md:text-base"
+            style={{ opacity: centerTextOpacity, y: centerTextY }}
             aria-label={playing ? "Pause showreel" : buttonText}
           >
             <span className="whitespace-nowrap">
               {playing ? "Pause" : buttonText}
             </span>
-            <span
-              className="flex shrink-0 items-center justify-center rounded-full bg-[#e4e9f2] text-[#04070d]"
-              style={{ width: layout.playSize, height: layout.playSize }}
-            >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e4e9f2] text-[#04070d]">
               {playing ? (
                 <span className="flex gap-1">
-                  <span className="block h-4 w-1 rounded-sm bg-[#04070d]" />
-                  <span className="block h-4 w-1 rounded-sm bg-[#04070d]" />
+                  <span className="block h-3.5 w-1 rounded-sm bg-[#04070d]" />
+                  <span className="block h-3.5 w-1 rounded-sm bg-[#04070d]" />
                 </span>
               ) : (
                 <span
-                  className="relative left-0.5 border-y-[7px] border-l-[14px] border-y-transparent border-l-[#04070d] md:border-y-[10px] md:border-l-[20px]"
+                  className="relative left-0.5 border-y-[6px] border-l-[10px] border-y-transparent border-l-[#04070d]"
                   aria-hidden
                 />
               )}
@@ -251,16 +266,17 @@ export default function ScrollZoomReveal({
           </motion.button>
         </motion.div>
 
-        <p
+        <motion.p
           className="font-display shrink-0 whitespace-nowrap font-bold tracking-[-0.03em] text-heading"
           style={{
             width: layout.textWidth,
             textAlign: "left",
             fontSize: layout.leftFont,
+            opacity: sideTextOpacity,
           }}
         >
           {rightText}
-        </p>
+        </motion.p>
       </div>
     </section>
   );

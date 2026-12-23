@@ -48,11 +48,20 @@ export function cloudinaryUrl(
   return `https://res.cloudinary.com/${cloudName}/image/upload/${transformation}/${versionSegment}${id}`;
 }
 
+/** Still frame of a video (2s in), for use as its poster. */
+export function cloudinaryVideoPoster(publicId: string): string {
+  const { id, version } = parseCloudinary(publicId);
+  if (!id) return "";
+
+  const versionSegment = version ? `${version}/` : "";
+  return `https://res.cloudinary.com/${cloudName}/video/upload/so_2,q_auto,w_1080/${versionSegment}${id}.jpg`;
+}
+
 /** Build a Cloudinary delivery URL for a video in your media library. */
 export function cloudinaryVideoUrl(publicId: string): string {
   const { id, version } = parseCloudinary(publicId);
   if (!id) return "";
 
   const versionSegment = version ? `${version}/` : "";
-  return `https://res.cloudinary.com/${cloudName}/video/upload/q_auto,f_auto/${versionSegment}${id}`;
+  return `https://res.cloudinary.com/${cloudName}/video/upload/f_auto,q_auto/${versionSegment}${id}`;
 }

@@ -1,4 +1,8 @@
-import { cloudinaryUrl, cloudinaryVideoUrl } from "./cloudinary";
+import {
+  cloudinaryUrl,
+  cloudinaryVideoPoster,
+  cloudinaryVideoUrl,
+} from "./cloudinary";
 import { api, getConvexClient } from "./convex";
 
 export type SiteImageKey =
@@ -49,6 +53,13 @@ export function resolveSiteImage(
 ): string {
   const path = map[key] ?? DEFAULT_PATHS[key];
   return cloudinaryUrl(path, { width });
+}
+
+export function resolveSiteVideoPoster(
+  map: SiteImageMap,
+  key: Extract<SiteImageKey, "about-showreel">,
+): string {
+  return cloudinaryVideoPoster(map[key] ?? DEFAULT_PATHS[key]);
 }
 
 export function resolveSiteVideo(

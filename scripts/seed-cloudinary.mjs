@@ -56,16 +56,6 @@ async function uploadRemote(publicId, width, height) {
   console.log("✓", result.public_id);
 }
 
-async function uploadVideoRemote(publicId) {
-  const url = "https://www.w3schools.com/html/mov_bbb.mp4";
-  const result = await cloudinary.uploader.upload(url, {
-    public_id: publicId,
-    overwrite: true,
-    resource_type: "video",
-  });
-  console.log("✓", result.public_id, "(video)");
-}
-
 async function main() {
   console.log("Seeding Cloudinary placeholders…\n");
 
@@ -77,9 +67,7 @@ async function main() {
     await uploadRemote(`devmalitos/projects/${slug}`, 1200, 800);
   }
 
-  await uploadVideoRemote("devmalitos/about-showreel");
-
-  console.log("\nDone. Refresh your site to see images and the about showreel.");
+  console.log("\nDone. Refresh your site to see the images.");
 }
 
 main().catch((err) => {

@@ -14,7 +14,12 @@ import {
   fetchPublicExperiences,
   fetchPublicSkills,
 } from "@/lib/cms-server";
-import { fetchSiteImageMap, resolveSiteImage, resolveSiteVideo } from "@/lib/images-server";
+import {
+  fetchSiteImageMap,
+  resolveSiteImage,
+  resolveSiteVideo,
+  resolveSiteVideoPoster,
+} from "@/lib/images-server";
 import { seoAboutDescription } from "@/lib/seo-keywords";
 
 export const metadata: Metadata = {
@@ -37,6 +42,7 @@ export default async function AboutPage() {
   const flagSrc = resolveSiteImage(images, "flag", 1000);
   const graduationSrc = resolveSiteImage(images, "graduation", 1000);
   const showreelSrc = resolveSiteVideo(images, "about-showreel");
+  const showreelPoster = resolveSiteVideoPoster(images, "about-showreel");
 
   return (
     <main>
@@ -54,7 +60,7 @@ export default async function AboutPage() {
 
       <ScrollZoomReveal
         videoSrc={showreelSrc}
-        posterSrc={flagSrc}
+        posterSrc={showreelPoster}
         leftText="Malitos"
         rightText="My story"
         buttonText="Play showreel"
