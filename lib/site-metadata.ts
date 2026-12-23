@@ -34,15 +34,9 @@ export const rootMetadata: Metadata = {
     canonical: "/",
   },
   category: "technology",
-  // Malitos brand app-icon tile (02_Favicons in the brand kit).
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
-    shortcut: ["/favicon.ico"],
-  },
+  // Icons come from app/favicon.ico, app/icon.svg and app/apple-icon.png. Don't
+  // list them here: Next adds a content hash to those URLs, so browsers fetch a
+  // new icon when the file changes instead of keeping the cached one.
   openGraph: {
     type: "website",
     locale: "en_US",

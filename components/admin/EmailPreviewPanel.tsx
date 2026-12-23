@@ -121,7 +121,7 @@ export default function EmailPreviewPanel({
               title={`${preview.label} preview`}
               srcDoc={preview.html}
               className="h-[min(70vh,640px)] w-full border-0"
-              sandbox=""
+              sandbox="allow-same-origin" // lets the logo load; scripts stay blocked
             />
           </div>
         ) : (

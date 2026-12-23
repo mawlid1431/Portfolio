@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 import EmailPreviewPanel from "@/components/admin/EmailPreviewPanel";
 import { ADMIN_PATH } from "@/lib/admin-path";
 
@@ -13,9 +14,7 @@ export default function DevEmailPreviewPage() {
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-display text-3xl">
-              MALITOS<span className="text-accent">.</span>
-            </p>
+            <Logo className="h-8" />
             <h1 className="mt-2 text-xs uppercase tracking-[0.3em] text-cream-dim">
               Email template preview
             </h1>

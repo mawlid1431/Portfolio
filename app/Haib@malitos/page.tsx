@@ -140,7 +140,7 @@ export default function AdminLoginPage() {
                 type="email"
                 required
                 autoComplete="username"
-                placeholder="admin@malitos.dev"
+                placeholder="admin@malitos.tech"
                 className="w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-accent md:text-sm"
               />
             </div>
@@ -224,7 +224,7 @@ export default function AdminLoginPage() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="admin@malitos.dev"
+                placeholder="admin@malitos.tech"
                 className="w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-base text-cream placeholder:text-cream-dim/50 outline-none transition-colors focus:border-accent md:text-sm"
               />
             </div>

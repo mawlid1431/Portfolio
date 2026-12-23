@@ -1,6 +1,6 @@
 # Devmalitos
 
-> **Personal portfolio & headless CMS** for [malitos.dev](https://malitos.dev) — built by Mowlid Haibe (Malitos).
+> **Personal portfolio & headless CMS** for [malitos.tech](https://malitos.tech) — built by Mowlid Haibe (Malitos).
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB)](https://react.dev/)
@@ -623,7 +623,7 @@ bunx convex dev               bun dev
 | `SMTP_FROM` | — | Local, Vercel | From address (defaults to `SMTP_USER`) |
 | `CONTACT_TO` | ✅ | Local, Vercel | Where contact form emails are sent |
 | `ADMIN_SETUP_KEY` | ✅ | Local, Vercel, **Convex prod** | Long random string for admin bootstrap |
-| `NEXT_PUBLIC_SITE_URL` | ✅ | Local, Vercel | `http://localhost:3000` locally; `https://malitos.dev` in prod |
+| `NEXT_PUBLIC_SITE_URL` | ✅ | Local, Vercel | `http://localhost:3000` locally; `https://malitos.tech` in prod |
 
 > **Never commit `.env.local`.** Use `.env.example` as the template.
 
@@ -914,7 +914,7 @@ Ensure `bun.lock` is committed. Vercel detects Bun automatically.
 | `SMTP_FROM` | Your Gmail |
 | `CONTACT_TO` | Inbox for contact form |
 | `ADMIN_SETUP_KEY` | Strong random string |
-| `NEXT_PUBLIC_SITE_URL` | `https://malitos.dev` |
+| `NEXT_PUBLIC_SITE_URL` | `https://malitos.tech` |
 
 > Do **not** set `CONVEX_DEPLOYMENT` on Vercel.
 
@@ -929,11 +929,11 @@ bun install → bunx convex deploy → next build → deploy
 ```
 
 ### Step 6 — Custom domain
-Vercel → Domains → add `malitos.dev`. Update `NEXT_PUBLIC_SITE_URL`.
+Vercel → Domains → add `malitos.tech`. Update `NEXT_PUBLIC_SITE_URL`.
 
 ### Step 7 — Create production admin
 ```bash
-curl -X POST https://malitos.dev/api/setup \
+curl -X POST https://malitos.tech/api/setup \
   -H "Content-Type: application/json" \
   -d '{
     "email": "you@example.com",
@@ -1126,5 +1126,5 @@ Private — © Mowlid Haibe / Malitos
 ---
 
 <p align="center">
-  <strong>Devmalitos</strong> · Portfolio & CMS · <a href="https://malitos.dev">malitos.dev</a>
+  <strong>Devmalitos</strong> · Portfolio & CMS · <a href="https://malitos.tech">malitos.tech</a>
 </p>

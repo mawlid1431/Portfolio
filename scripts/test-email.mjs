@@ -37,52 +37,25 @@ if (!user || !pass || !to) {
   process.exit(1);
 }
 
-const brand = { emerald: "#10b981", cream: "#f5f0e8" };
-
-function layout(title, body) {
-  return `<!DOCTYPE html><html><body style="margin:0;background:#0a0f0d;font-family:Arial,sans-serif;">
-<table width="100%" style="background:#0a0f0d;padding:40px 16px;"><tr><td align="center">
-<table style="max-width:560px;background:#111916;border:1px solid rgba(16,185,129,0.25);border-radius:16px;">
-<tr><td style="padding:32px;color:${brand.cream};">
-<p style="font-size:28px;font-weight:bold;">MALITOS<span style="color:${brand.emerald};">.</span></p>
-<p style="font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:#9ca3af;">${title}</p>
-<div style="margin-top:16px;font-size:15px;line-height:1.6;">${body}</div>
-</td></tr></table></td></tr></table></body></html>`;
-}
+// Load the real templates so this test always matches what the site sends. The
+// logo must point at the live site: inboxes can't load images from localhost.
+process.env.NEXT_PUBLIC_SITE_URL = "https://malitos.tech";
+const { contactAdminEmail, contactUserEmail, passwordResetCodeEmail } =
+  await import("../lib/email-templates.ts");
 
 const templates = [
-  {
-    id: "password-reset",
-    subject: "[TEST] Your Malitos admin reset code",
-    text: "Your Malitos admin reset code: 482910\n\nThis code expires in 15 minutes.",
-    html: layout(
-      "Password reset code",
-      `<p style="color:#d1d5db;">Test reset email.</p>
-       <p style="font-size:32px;font-weight:bold;letter-spacing:0.35em;color:${brand.emerald};font-family:monospace;">482910</p>
-       <p style="color:#9ca3af;font-size:13px;">Expires in 15 minutes.</p>`,
-    ),
-  },
+  { id: "password-reset", ...passwordResetCodeEmail({ code: "482910" }) },
   {
     id: "contact-admin",
-    subject: "[TEST] New inquiry from Alex Rivera",
-    text: "New contact from Alex Rivera\nEmail: alex@example.com\nBudget: $5k – $10k",
-    html: layout(
-      "New contact message",
-      `<p style="color:#d1d5db;">Test admin contact notification.</p>
-       <p style="color:${brand.cream};">Alex Rivera · alex@example.com</p>`,
-    ),
+    ...contactAdminEmail({
+      name: "Alex Rivera",
+      email: "alex@example.com",
+      budget: "$600 – $1000",
+      message: "Hi Mowlid,\n\nThis is a test of the contact notification.",
+    }),
   },
-  {
-    id: "contact-user",
-    subject: "[TEST] Thanks for reaching out — Malitos",
-    text: "Hi Alex,\n\nThanks for reaching out. Test auto-reply.",
-    html: layout(
-      "Message received",
-      `<p style="color:${brand.cream};">Hi Alex,</p>
-       <p style="color:#d1d5db;">Test user confirmation email.</p>`,
-    ),
-  },
-];
+  { id: "contact-user", ...contactUserEmail({ name: "Alex" }) },
+].map((t) => ({ ...t, subject: `[TEST] ${t.subject}` }));
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST ?? "smtp.gmail.com",

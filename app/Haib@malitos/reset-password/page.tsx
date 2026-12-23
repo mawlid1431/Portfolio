@@ -4,6 +4,7 @@ import { FormEvent, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import GlassButton from "@/components/GlassButton";
+import Logo from "@/components/ui/Logo";
 import PasswordInput from "@/components/PasswordInput";
 import { useSubmitLock } from "@/lib/useSubmitLock";
 import { ADMIN_PATH } from "@/lib/admin-path";
@@ -238,9 +239,7 @@ export default function ResetPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-6">
       <div className="relative w-full max-w-md rounded-2xl border border-accent/25 bg-ink-soft/80 p-10 backdrop-blur">
-        <p className="font-display text-3xl">
-          MALITOS<span className="text-accent">.</span>
-        </p>
+        <Logo className="h-8" />
         <h1 className="mt-2 text-xs uppercase tracking-[0.3em] text-cream-dim">
           Reset password
         </h1>
