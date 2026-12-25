@@ -7,6 +7,7 @@
 
 import { spawnSync } from "node:child_process";
 import { PROD_CONVEX_URL } from "./lib/convex-url.mjs";
+import { deployKeyProblem } from "./lib/deploy-key.mjs";
 
 /** Dev deployments that must never back a production build. */
 const DEV_CONVEX_DEPLOYMENTS = ["striped-starfish-858", "healthy-vulture-787"];
@@ -44,6 +45,14 @@ if (isVercel) {
   }
 
   if (deployKey) {
+    const problem =
+      process.env.VERCEL_ENV === "production"
+        ? deployKeyProblem(deployKey, PROD_CONVEX_URL)
+        : null;
+    if (problem) {
+      console.error(`${problem}\nStopped, so the site keeps its current content.`);
+      process.exit(1);
+    }
     runConvexDeploy();
   }
 
