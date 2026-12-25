@@ -64,6 +64,6 @@ test("a backend failure is a 500 that leaks no internals", async () => {
   const response = await attempt();
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), {
-    error: "Login failed. Please try again.",
+    error: "Login failed. Check your email and password, then try again.",
   });
 });

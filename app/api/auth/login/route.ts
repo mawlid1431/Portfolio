@@ -71,7 +71,7 @@ async function handlePost(request: Request) {
     }
     // Our failure, not the visitor's: a 401 would hide outages in monitoring.
     return NextResponse.json(
-      { error: "Login failed. Please try again." },
+      { error: "Login failed. Check your email and password, then try again." },
       { status: 500 },
     );
   }

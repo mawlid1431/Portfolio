@@ -29,6 +29,15 @@ async function handleDelete(request: Request) {
     }
 
     const client = getConvexClient();
+
+    // Ending your own session is a logout. Convex deployments older than this
+    // route undo the delete when revokeSession is given the current session.
+    const current = await client.query(api.auth.me, { tokenHash });
+    if (current?.sessionId === body.sessionId) {
+      await client.mutation(api.auth.logout, { tokenHash });
+      return NextResponse.json({ ok: true, loggedOut: true });
+    }
+
     const result = await client.mutation(api.auth.revokeSession, {
       tokenHash,
       sessionId: body.sessionId as Id<"sessions">,
