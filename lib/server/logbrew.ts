@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { withLogBrewRouteHandler } from "@logbrew/next";
 import { createNodeFetchTransport } from "@logbrew/node";
+import { deploymentContext } from "./logbrew-context";
 import { redactingFetch } from "./logbrew-fetch";
 
 type RouteHandler = (request: Request) => Promise<Response>;
@@ -17,6 +18,7 @@ export function withTelemetry(handler: RouteHandler): RouteHandler {
   if (!process.env.LOGBREW_SERVER_API_KEY?.trim()) return handler;
 
   return withLogBrewRouteHandler(handler, {
+    context: deploymentContext(),
     captureRequestMetrics: true,
     // instrumentation.ts reports thrown errors; capturing here would duplicate them.
     captureErrors: false,

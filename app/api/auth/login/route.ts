@@ -66,10 +66,14 @@ async function handlePost(request: Request) {
         { status: 429, headers: { "Retry-After": "900" } },
       );
     }
-    const safe = /Invalid email or password/i.test(raw)
-      ? raw
-      : "Login failed. Please try again.";
-    return NextResponse.json({ error: safe }, { status: 401 });
+    if (/Invalid email or password/i.test(raw)) {
+      return NextResponse.json({ error: raw }, { status: 401 });
+    }
+    // Our failure, not the visitor's: a 401 would hide outages in monitoring.
+    return NextResponse.json(
+      { error: "Login failed. Please try again." },
+      { status: 500 },
+    );
   }
 }
 

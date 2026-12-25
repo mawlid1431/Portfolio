@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import { createLogBrewNextClient } from "@logbrew/next";
+import { deploymentContext } from "./logbrew-context";
+
+const original = { ...process.env };
+
+afterEach(() => {
+  process.env = { ...original };
+});
+
+test("the live site is labelled production even with a copied local label", async () => {
+  process.env.LOGBREW_ENVIRONMENT = "development";
+  process.env.VERCEL_ENV = "production";
+
+  const client = createLogBrewNextClient({
+    serverApiKey: "test-key",
+    context: deploymentContext(),
+  });
+  client.log("evt_test", new Date().toISOString(), {
+    message: "test",
+    level: "info",
+  });
+
+  const [event] = JSON.parse(client.previewJson()).events;
+  assert.equal(
+    event.attributes.context.resource.deployment.environment,
+    "production",
+  );
+});
+
+test("outside Vercel the local label is left to the SDK", () => {
+  delete process.env.VERCEL_ENV;
+  assert.equal(deploymentContext(), undefined);
+});

@@ -6,8 +6,9 @@
 /** Browser keys are public by design: they can only send events. */
 const clientKey = process.env.NEXT_PUBLIC_LOGBREW_BROWSER_KEY?.trim();
 const environment =
-  process.env.NEXT_PUBLIC_LOGBREW_ENVIRONMENT ||
+  // Vercel's name first, so a copied .env.local can't mislabel the live site.
   process.env.NEXT_PUBLIC_VERCEL_ENV ||
+  process.env.NEXT_PUBLIC_LOGBREW_ENVIRONMENT ||
   process.env.NODE_ENV;
 const release = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA;
 
