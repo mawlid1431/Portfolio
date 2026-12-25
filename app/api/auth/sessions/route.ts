@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import type { Id } from "@/convex/_generated/dataModel";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { withTelemetry } from "@/lib/server/logbrew";
 
-export async function GET() {
+async function handleGet() {
   const tokenHash = await getSessionTokenHash();
   if (!tokenHash) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
@@ -14,7 +15,7 @@ export async function GET() {
   return NextResponse.json({ sessions });
 }
 
-export async function DELETE(request: Request) {
+async function handleDelete(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -42,3 +43,6 @@ export async function DELETE(request: Request) {
     );
   }
 }
+
+export const GET = withTelemetry(handleGet);
+export const DELETE = withTelemetry(handleDelete);

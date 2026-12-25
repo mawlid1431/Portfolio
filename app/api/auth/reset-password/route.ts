@@ -3,11 +3,12 @@ import { errorMessage } from "@/lib/errors";
 import { rateLimitKey, resetTokenHash } from "@/lib/server/auth";
 import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 import { validatePasswordStrength } from "@/lib/password";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = (await request.json()) as {
       email?: string;
@@ -75,3 +76,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: safe }, { status: 400 });
   }
 }
+
+export const POST = withTelemetry(handlePost);

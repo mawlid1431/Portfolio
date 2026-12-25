@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
 import { destroyCloudinaryAsset, uploadToCloudinary } from "@/lib/server/cloudinary";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -16,7 +17,7 @@ const IMAGE_TYPES = new Set([
 ]);
 const VIDEO_TYPES = new Set(["video/mp4", "video/quicktime", "video/webm"]);
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function DELETE(request: Request) {
+async function handleDelete(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -126,3 +127,6 @@ export async function DELETE(request: Request) {
     );
   }
 }
+
+export const POST = withTelemetry(handlePost);
+export const DELETE = withTelemetry(handleDelete);

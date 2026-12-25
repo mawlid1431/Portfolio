@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { errorMessage } from "@/lib/errors";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { withTelemetry } from "@/lib/server/logbrew";
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -59,3 +60,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: safe }, { status: 400 });
   }
 }
+
+export const POST = withTelemetry(handlePost);

@@ -3,8 +3,9 @@ import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/lib/server/auth";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { withTelemetry } from "@/lib/server/logbrew";
 
-export async function POST() {
+async function handlePost() {
   const tokenHash = await getSessionTokenHash();
   if (tokenHash) {
     try {
@@ -28,3 +29,5 @@ export async function POST() {
   });
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withTelemetry(handlePost);

@@ -5,6 +5,10 @@
     "": {
       "name": "devmalitos",
       "dependencies": {
+        "@logbrew/browser": "^0.1.34",
+        "@logbrew/next": "^0.1.31",
+        "@logbrew/node": "^0.1.40",
+        "@logbrew/sdk": "^0.1.60",
         "bcryptjs": "^3.0.3",
         "cloudinary": "^2.10.0",
         "convex": "^1.42.1",
@@ -212,6 +216,14 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.5.5", "", {}, "sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
+
+    "@logbrew/browser": ["@logbrew/browser@0.1.34", "", { "peerDependencies": { "@logbrew/sdk": "^0.1.59" } }, "sha512-5/8XYeiI+ib2lk8r3d/+7++n6UTXV/CBMbz6aTjLOLVNus0HsTYVEqfCWXV5X8xTml2Hu7WSGW3IqtJmj7tE0w=="],
+
+    "@logbrew/next": ["@logbrew/next@0.1.31", "", { "peerDependencies": { "@logbrew/node": "^0.1.39", "@logbrew/sdk": "^0.1.59", "next": ">=15", "react": ">=18", "react-dom": ">=18" } }, "sha512-9YK+ESFxDmJnRR1AI/d2F0aAc3VeuFi8HEy5TOfHN9ei/araSs57my2rUHTr7mDcIe6f7mxz2M9pKzikFX9HvA=="],
+
+    "@logbrew/node": ["@logbrew/node@0.1.40", "", { "peerDependencies": { "@logbrew/sdk": "^0.1.34" } }, "sha512-No5R3dTHmJ3epFYcWqsV6HqtJgYVMELeI3bCRRsbGLry5dgGelq+JAtOz/e6nkyEkDETbQIntof5jzCCER112g=="],
+
+    "@logbrew/sdk": ["@logbrew/sdk@0.1.60", "", { "bin": { "logbrew-release-artifacts": "./release-artifacts.js" } }, "sha512-bz1sguFa/seACrpfs0v1izdAUzmOvwlO3+MDbLi2EKQ6nUsz8Bo/zeukUnpBDFUYO7wR/Pgj3J8dJQAW1Prl6Q=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.1.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1", "@emnapi/runtime": "^1.7.1" } }, "sha512-ZLv/JdUfkvOy9eCnnBaGfiO+XimbjebAeO+MRQqD/B+FR1tnRN0tpKSJHRbE8sFfS6aqsXZ67TQjfwfsxULVbg=="],
 

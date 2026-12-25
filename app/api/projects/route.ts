@@ -3,8 +3,9 @@ import { errorMessage } from "@/lib/errors";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { withTelemetry } from "@/lib/server/logbrew";
 
-export async function GET() {
+async function handleGet() {
   const tokenHash = await getSessionTokenHash();
   if (!tokenHash) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
@@ -26,7 +27,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -71,3 +72,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: safe }, { status: 400 });
   }
 }
+
+export const GET = withTelemetry(handleGet);
+export const POST = withTelemetry(handlePost);

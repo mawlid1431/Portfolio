@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/layout/ConvexClientProvider";
 import SmoothScroll from "@/components/layout/SmoothScroll";
+import Analytics from "@/components/layout/Analytics";
 import Grain from "@/components/layout/Grain";
 import Navbar from "@/components/layout/Navbar";
 import { getStructuredData, rootMetadata } from "@/lib/seo/site-metadata";
@@ -74,6 +75,7 @@ export default async function RootLayout({
             {children}
           </SmoothScroll>
           <Grain />
+          <Analytics />
         </ConvexClientProvider>
       </body>
     </html>

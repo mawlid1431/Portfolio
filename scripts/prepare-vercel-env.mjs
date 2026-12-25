@@ -26,6 +26,9 @@ const SKIP_KEYS = new Set([
   "SEED_ADMIN_EMAIL",
   "SEED_ADMIN_PASSWORD",
   "SEED_ADMIN_NAME",
+  // Labels local events; Vercel sets its own environment name.
+  "LOGBREW_ENVIRONMENT",
+  "NEXT_PUBLIC_LOGBREW_ENVIRONMENT",
 ]);
 
 /** Always use production values on Vercel. */

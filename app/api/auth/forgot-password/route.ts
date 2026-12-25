@@ -10,11 +10,12 @@ import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 import { sendEmail } from "@/lib/email/send";
 import { passwordResetCodeEmail } from "@/lib/email/templates";
 import { maskEmail } from "@/lib/email/mask-email";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = (await request.json()) as { email?: string };
     const email = body.email?.trim().toLowerCase();
@@ -74,3 +75,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withTelemetry(handlePost);

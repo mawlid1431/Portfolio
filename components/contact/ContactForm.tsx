@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import GlassButton from "@/components/ui/GlassButton";
+import { trackAction } from "@/lib/analytics";
 import { SITE } from "@/lib/data";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { useSubmitLock } from "@/lib/useSubmitLock";
@@ -41,6 +42,7 @@ export default function ContactForm() {
       }
 
       setSent(true);
+      void trackAction("contact_submitted");
     }).catch((err: unknown) => {
       setError(err instanceof Error ? err.message : "Failed to send message");
     });

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "logbrew": {
+      "type": "http",
+      "url": "https://logbrew.co/mcp"
+    }
+  }
+}

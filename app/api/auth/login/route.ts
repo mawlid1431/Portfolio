@@ -9,8 +9,9 @@ import {
   rateLimitKey,
 } from "@/lib/server/auth";
 import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
+import { withTelemetry } from "@/lib/server/logbrew";
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = (await request.json()) as {
       email?: string;
@@ -70,3 +71,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: safe }, { status: 401 });
   }
 }
+
+export const POST = withTelemetry(handlePost);

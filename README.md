@@ -381,6 +381,10 @@ erDiagram
 
 > All admin mutations require a valid `tokenHash` from the session cookie.
 
+### Monitoring
+
+Wrap new API route handlers in `withTelemetry()` from `lib/server/logbrew.ts` to get traces in LogBrew.
+
 ### Errors
 
 Throw `ConvexError("message")` for anything the user should read. Production Convex replaces the text of a plain `Error` with "Server Error". On the Next.js side, read it with `errorMessage()` from `lib/errors.ts`.
@@ -628,6 +632,9 @@ bunx convex dev               bun dev
 | `ADMIN_SETUP_KEY` | ✅ | Local, Vercel, **Convex prod** | Long random string for admin bootstrap |
 | `CONVEX_SERVER_SECRET` | ✅ | Local, Vercel, **Convex** | Shared secret (32+ characters, same value everywhere). Login, password reset and the contact form fail without it |
 | `GOOGLE_SITE_VERIFICATION` | — | Local, Vercel | Google Search Console tag |
+| `LOGBREW_SERVER_API_KEY` | — | Local, Vercel | LogBrew server key (secret): errors, logs and API traces |
+| `NEXT_PUBLIC_LOGBREW_BROWSER_KEY` | — | Local, Vercel | LogBrew browser key (public, send-only): page views, actions and browser errors |
+| `LOGBREW_ENVIRONMENT`, `NEXT_PUBLIC_LOGBREW_ENVIRONMENT` | — | `.env.local` only | Set to `development` to keep local events apart |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | — | `.env.local` only | Used by the seed scripts |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | Local, Vercel | `http://localhost:3000` locally; `https://malitos.tech` in prod |
 
@@ -760,6 +767,7 @@ bunx convex dev               bun dev
 | `admin/` | `path` (admin URL), `nav` (dashboard tabs), `hooks` (`useAdminSession`, shared form classes) |
 | `email/` | `send` (SMTP), `templates`, `preview-data`, `mask-email` |
 | `seo/` | `site-metadata`, `structured-data`, `keywords` |
+| `analytics.ts` | LogBrew in the browser: `trackPageView()`, `trackAction()`, `reportError()` |
 | `errors.ts` | `errorMessage()`: safe, readable text from any caught error |
 | `data.ts` | Static site copy (stats, pillars, services, testimonials) |
 | `cloudinary.ts` | Cloudinary URL builder (safe in the browser) |
@@ -790,6 +798,7 @@ devmalitos/
 │   └── lib/                  # Session, rate limit, URL, secret helpers
 ├── scripts/                  # Build, seed and env scripts
 │   └── lib/convex-url.mjs    # The production Convex URL, in one place
+├── instrumentation.ts        # LogBrew: server errors, logs, crashes
 ├── proxy.ts                  # Admin route guard, CSP, API CORS
 ├── next.config.ts            # Security headers, image domains
 └── vercel.json               # Vercel build config

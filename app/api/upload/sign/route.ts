@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 
@@ -9,7 +10,7 @@ export const runtime = "nodejs";
  * Returns a signature so the browser can upload directly to Cloudinary,
  * bypassing Vercel's ~4.5 MB request body limit.
  */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -73,3 +74,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed to sign upload" }, { status: 500 });
   }
 }
+
+export const POST = withTelemetry(handlePost);

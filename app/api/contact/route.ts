@@ -5,11 +5,12 @@ import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 import { sendEmail } from "@/lib/email/send";
 import { contactAdminEmail, contactUserEmail } from "@/lib/email/templates";
 import { createIdempotencyKey } from "@/lib/idempotency";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = (await request.json()) as {
       name?: string;
@@ -113,3 +114,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: safe }, { status: 400 });
   }
 }
+
+export const POST = withTelemetry(handlePost);

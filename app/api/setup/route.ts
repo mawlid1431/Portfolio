@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { api, getConvexClient } from "@/lib/server/convex";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 
@@ -17,7 +18,7 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 /** One-time admin setup — only works when no admin exists. */
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const setupKeyEnv = process.env.ADMIN_SETUP_KEY;
     if (!setupKeyEnv) {
@@ -76,3 +77,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withTelemetry(handlePost);

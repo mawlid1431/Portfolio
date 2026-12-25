@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { errorMessage } from "@/lib/errors";
 import { rateLimitKey, resetTokenHash } from "@/lib/server/auth";
 import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const body = (await request.json()) as { email?: string; code?: string };
     const email = body.email?.trim().toLowerCase();
@@ -63,3 +64,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withTelemetry(handlePost);

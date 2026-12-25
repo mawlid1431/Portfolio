@@ -21,6 +21,13 @@ export default function PrivacyPage() {
             parties.
           </p>
           <p>
+            To see how the site is used and fix problems, it records page
+            views, the site you came from, technical error reports, and actions
+            such as opening the CV or sending the contact form. These use a
+            random ID that lasts only for your visit, contain no names or email
+            addresses, and are processed by LogBrew, a monitoring service.
+          </p>
+          <p>
             Questions? Reach out at{" "}
             <a
               href="mailto:malitmohamud@gmail.com"

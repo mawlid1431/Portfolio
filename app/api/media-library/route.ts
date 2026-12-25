@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
 import { listCloudinaryAssets } from "@/lib/server/cloudinary";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 
-export async function GET(request: Request) {
+async function handleGet(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -31,3 +32,5 @@ export async function GET(request: Request) {
     );
   }
 }
+
+export const GET = withTelemetry(handleGet);

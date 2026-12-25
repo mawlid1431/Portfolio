@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { api } from "@/convex/_generated/api";
+import { trackAction } from "@/lib/analytics";
 import CvPreviewModal from "./CvPreviewModal";
 import GlassButton from "@/components/ui/GlassButton";
 import ThemeToggle from "./ThemeToggle";
@@ -63,6 +64,7 @@ export default function Navbar() {
   const openCv = () => {
     close();
     setCvOpen(true);
+    void trackAction("cv_opened");
   };
 
   return (

@@ -6,6 +6,7 @@ import {
 } from "@/lib/email/preview-data";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -16,7 +17,7 @@ const TEMPLATE_IDS: EmailTemplateId[] = [
   "contact-user",
 ];
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const tokenHash = await getSessionTokenHash();
     if (!tokenHash) {
@@ -62,3 +63,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withTelemetry(handlePost);

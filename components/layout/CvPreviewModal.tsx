@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { trackAction } from "@/lib/analytics";
 import GlassButton from "@/components/ui/GlassButton";
 import { cn } from "@/lib/cn";
 
@@ -74,6 +75,7 @@ export default function CvPreviewModal({
     setDownloading(true);
     try {
       await downloadFile(cv.url, cv.fileName);
+      void trackAction("cv_downloaded");
     } finally {
       setDownloading(false);
     }

@@ -29,8 +29,8 @@ function buildCsp(nonce: string): string {
     `img-src 'self' data: blob: https://res.cloudinary.com`,
     `media-src 'self' blob: https://res.cloudinary.com`,
     `font-src 'self'`,
-    // Convex realtime (https + wss), HIBP breach check, Cloudinary uploads.
-    `connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://api.pwnedpasswords.com https://api.cloudinary.com`,
+    // Convex realtime (https + wss), HIBP breach check, Cloudinary uploads, LogBrew.
+    `connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://api.pwnedpasswords.com https://api.cloudinary.com https://api.logbrew.co`,
     `frame-src 'self' https://*.convex.cloud`,
     `frame-ancestors 'none'`,
     `base-uri 'self'`,
