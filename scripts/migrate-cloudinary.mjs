@@ -8,9 +8,9 @@ import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 import { v2 as cloudinary } from "cloudinary";
 import { ConvexHttpClient } from "convex/browser";
+import { PROD_CONVEX_URL } from "./lib/convex-url.mjs";
 
 const OLD_CLOUD = "djoqcrbq5";
-const PROD_CONVEX_URL = "https://mellow-camel-842.eu-west-1.convex.cloud";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const envPath = resolve(__dirname, "../.env.local");

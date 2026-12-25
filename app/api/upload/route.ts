@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { api, getConvexClient } from "@/lib/convex";
-import { getSessionTokenHash } from "@/lib/session-server";
-import { destroyCloudinaryAsset, uploadToCloudinary } from "@/lib/cloudinary-server";
+import { api, getConvexClient } from "@/lib/server/convex";
+import { getSessionTokenHash } from "@/lib/server/session";
+import { destroyCloudinaryAsset, uploadToCloudinary } from "@/lib/server/cloudinary";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;

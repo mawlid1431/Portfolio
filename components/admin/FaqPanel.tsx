@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import AdminModal from "./AdminModal";
+import AdminViewField from "./AdminViewField";
 import AdminEntityCard, { adminGridClass } from "./AdminEntityCard";
 import {
   btnGhost,
@@ -12,7 +13,8 @@ import {
   inputClass,
   labelClass,
   useAdminTokenHash,
-} from "@/lib/admin-hooks";
+} from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 
 type Draft = { question: string; answer: string; sortOrder: number };
 
@@ -23,15 +25,6 @@ type FaqItem = NonNullable<
 type ModalMode = "closed" | "create" | "edit" | "view";
 
 const empty: Draft = { question: "", answer: "", sortOrder: 0 };
-
-function ViewField({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className={labelClass}>{label}</p>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-cream">{value}</p>
-    </div>
-  );
-}
 
 export default function FaqPanel() {
   const tokenHash = useAdminTokenHash();
@@ -45,7 +38,10 @@ export default function FaqPanel() {
   const [modalMode, setModalMode] = useState<ModalMode>("closed");
   const [viewItem, setViewItem] = useState<FaqItem | null>(null);
 
+  const [error, setError] = useState("");
+
   const closeModal = () => {
+    setError("");
     setModalMode("closed");
     setEditingId(null);
     setViewItem(null);
@@ -78,12 +74,17 @@ export default function FaqPanel() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!tokenHash) return;
-    if (editingId) {
-      await update({ tokenHash, faqId: editingId, ...draft });
-    } else {
-      await create({ tokenHash, ...draft });
+    setError("");
+    try {
+      if (editingId) {
+        await update({ tokenHash, faqId: editingId, ...draft });
+      } else {
+        await create({ tokenHash, ...draft });
+      }
+      closeModal();
+    } catch (err) {
+      setError(errorMessage(err, "Failed to save"));
     }
-    closeModal();
   };
 
   if (!tokenHash || items === undefined) {
@@ -141,9 +142,9 @@ export default function FaqPanel() {
       >
         {modalMode === "view" && viewItem ? (
           <div className="flex flex-col gap-4">
-            <ViewField label="Question" value={viewItem.question} />
-            <ViewField label="Answer" value={viewItem.answer} />
-            <ViewField label="Sort order" value={String(viewItem.sortOrder)} />
+            <AdminViewField label="Question" value={viewItem.question} />
+            <AdminViewField label="Answer" value={viewItem.answer} />
+            <AdminViewField label="Sort order" value={String(viewItem.sortOrder)} />
           </div>
         ) : isFormOpen ? (
           <form id="faq-form" onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -177,6 +178,7 @@ export default function FaqPanel() {
                 }
               />
             </div>
+            {error && <p className="text-xs text-red-400">{error}</p>}
           </form>
         ) : null}
       </AdminModal>

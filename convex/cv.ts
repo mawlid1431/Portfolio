@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireSession } from "./lib/session";
 
@@ -19,7 +19,7 @@ function resolveMimeType(fileName: string, mimeType: string): string {
     return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   }
 
-  throw new Error("Only PDF, DOC, or DOCX files are allowed");
+  throw new ConvexError("Only PDF, DOC, or DOCX files are allowed");
 }
 
 const cvPublicValidator = v.object({
@@ -105,7 +105,7 @@ export const save = mutation({
 
     const fileName = args.fileName.trim();
     if (!fileName) {
-      throw new Error("File name is required");
+      throw new ConvexError("File name is required");
     }
 
     const mimeType = resolveMimeType(fileName, args.mimeType);

@@ -13,7 +13,8 @@ import AdminEntityCard, {
 } from "./AdminEntityCard";
 import CloudinaryUpload from "./CloudinaryUpload";
 import { cloudinaryUrl } from "@/lib/cloudinary";
-import { inputClass, labelClass, useAdminTokenHash } from "@/lib/admin-hooks";
+import { inputClass, labelClass, useAdminTokenHash } from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 import { useSubmitLock } from "@/lib/useSubmitLock";
 
 type Draft = {
@@ -140,7 +141,7 @@ export default function ProjectsPanel() {
       }
       closeModal();
     }).catch((err: unknown) => {
-      setError(err instanceof Error ? err.message : "Failed to save project");
+      setError(errorMessage(err, "Failed to save project"));
     });
   };
 

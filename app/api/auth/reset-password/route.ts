@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { rateLimitKey, resetTokenHash } from "@/lib/auth";
-import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
+import { errorMessage } from "@/lib/errors";
+import { rateLimitKey, resetTokenHash } from "@/lib/server/auth";
+import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 import { validatePasswordStrength } from "@/lib/password";
 
 export const runtime = "nodejs";
@@ -57,8 +58,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Reset-password error:", error);
-    const message =
-      error instanceof Error ? error.message : "Failed to reset password";
+    const message = errorMessage(error, "Failed to reset password");
     if (/Too many/i.test(message)) {
       return NextResponse.json(
         { error: message },

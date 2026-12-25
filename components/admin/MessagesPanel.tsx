@@ -4,27 +4,18 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import AdminModal from "./AdminModal";
+import AdminViewField from "./AdminViewField";
 import AdminEntityCard, { adminGridClass } from "./AdminEntityCard";
 import {
   btnDanger,
   btnGhost,
   formatDate,
-  labelClass,
   useAdminTokenHash,
-} from "@/lib/admin-hooks";
+} from "@/lib/admin/hooks";
 
 type MessageItem = NonNullable<
   ReturnType<typeof useQuery<typeof api.messages.list>>
 >[number];
-
-function ViewField({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className={labelClass}>{label}</p>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-cream">{value}</p>
-    </div>
-  );
-}
 
 export default function MessagesPanel() {
   const tokenHash = useAdminTokenHash();
@@ -107,11 +98,11 @@ export default function MessagesPanel() {
       >
         {viewItem && (
           <div className="flex flex-col gap-4">
-            <ViewField label="Name" value={viewItem.name} />
-            <ViewField label="Email" value={viewItem.email} />
-            <ViewField label="Budget" value={viewItem.budget} />
-            <ViewField label="Message" value={viewItem.message} />
-            <ViewField
+            <AdminViewField label="Name" value={viewItem.name} />
+            <AdminViewField label="Email" value={viewItem.email} />
+            <AdminViewField label="Budget" value={viewItem.budget} />
+            <AdminViewField label="Message" value={viewItem.message} />
+            <AdminViewField
               label="Status"
               value={viewItem.read ? "Read" : "Unread"}
             />

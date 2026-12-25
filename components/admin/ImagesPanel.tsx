@@ -13,7 +13,8 @@ import AdminButton from "./AdminButton";
 import AdminDeleteConfirmModal from "./AdminDeleteConfirmModal";
 import AdminRowActions from "./AdminRowActions";
 import CloudinaryUpload from "./CloudinaryUpload";
-import { inputClass, labelClass, useAdminTokenHash } from "@/lib/admin-hooks";
+import { inputClass, labelClass, useAdminTokenHash } from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 
 const SECTIONS = [
   {
@@ -182,7 +183,7 @@ export default function ImagesPanel() {
       await upsert({ tokenHash, key, label, cloudinaryPath });
       closeModal();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save image");
+      setError(errorMessage(err, "Failed to save image"));
     }
   };
 

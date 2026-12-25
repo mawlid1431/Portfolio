@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { getClientIp, rateLimitKey } from "@/lib/auth";
-import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
-import { sendEmail } from "@/lib/email";
-import { contactAdminEmail, contactUserEmail } from "@/lib/email-templates";
+import { errorMessage } from "@/lib/errors";
+import { getClientIp, rateLimitKey } from "@/lib/server/auth";
+import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
+import { sendEmail } from "@/lib/email/send";
+import { contactAdminEmail, contactUserEmail } from "@/lib/email/templates";
 import { createIdempotencyKey } from "@/lib/idempotency";
 
 export const runtime = "nodejs";
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Contact form error:", error);
-    const raw = error instanceof Error ? error.message : "";
+    const raw = errorMessage(error, "");
     if (/Too many/i.test(raw)) {
       return NextResponse.json(
         { error: raw },

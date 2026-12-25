@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import Footer from "@/components/Footer";
-import GlassButton from "@/components/GlassButton";
-import Reveal from "@/components/Reveal";
+import Footer from "@/components/layout/Footer";
+import GlassButton from "@/components/ui/GlassButton";
+import Reveal from "@/components/ui/Reveal";
 import CardGlow from "@/components/ui/CardGlow";
 import Icon from "@/components/ui/Icon";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionShell, { Container } from "@/components/ui/SectionShell";
-import ContactForm from "@/components/ContactForm";
+import ContactForm from "@/components/contact/ContactForm";
 import { SITE } from "@/lib/data";
-import { fetchPublicSocials } from "@/lib/cms-server";
-import { fetchSiteImageMap, resolveSiteImage } from "@/lib/images-server";
+import { fetchPublicSocials } from "@/lib/server/cms";
+import { fetchSiteImageMap, resolveSiteImage } from "@/lib/server/images";
 
 export const metadata: Metadata = {
   title: "Hire Mowlid Haibe — Get in touch",

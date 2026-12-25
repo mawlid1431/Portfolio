@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { IconLogout, IconX } from "@/components/admin/AdminIcons";
-import { ADMIN_NAV, isAdminNavSectionStart, type AdminTab } from "@/lib/admin-nav";
+import { ADMIN_NAV, isAdminNavSectionStart, type AdminTab } from "@/lib/admin/nav";
 import { cn } from "@/lib/cn";
 
 type AdminMobileNavProps = {

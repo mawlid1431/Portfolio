@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Footer from "@/components/Footer";
-import Finale from "@/components/Finale";
-import ProjectGrid from "@/components/ProjectGrid";
+import Footer from "@/components/layout/Footer";
+import Finale from "@/components/layout/Finale";
+import ProjectGrid from "@/components/projects/ProjectGrid";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionShell, { Container } from "@/components/ui/SectionShell";
-import { fetchPublicProjects } from "@/lib/projects-server";
-import { fetchSiteImageMap, resolveSiteImage } from "@/lib/images-server";
-import { seoProjectsDescription } from "@/lib/seo-keywords";
+import { fetchPublicProjects } from "@/lib/server/projects";
+import { fetchSiteImageMap, resolveSiteImage } from "@/lib/server/images";
+import { seoProjectsDescription } from "@/lib/seo/keywords";
 
 export const metadata: Metadata = {
   title: "Projects by Mowlid Haibe",

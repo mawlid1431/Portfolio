@@ -8,7 +8,8 @@ import AdminModal from "./AdminModal";
 import AdminButton from "./AdminButton";
 import AdminDeleteConfirmModal from "./AdminDeleteConfirmModal";
 import AdminRowActions from "./AdminRowActions";
-import { inputClass, labelClass, useAdminTokenHash } from "@/lib/admin-hooks";
+import { inputClass, labelClass, useAdminTokenHash } from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 
 type EducationItem = NonNullable<
   ReturnType<typeof useQuery<typeof api.educations.list>>
@@ -139,7 +140,7 @@ export default function EducationSkillsPanel() {
       }
       closeModal();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save");
+      setError(errorMessage(err, "Failed to save"));
     }
   };
 
@@ -163,7 +164,7 @@ export default function EducationSkillsPanel() {
       }
       closeModal();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save");
+      setError(errorMessage(err, "Failed to save"));
     }
   };
 

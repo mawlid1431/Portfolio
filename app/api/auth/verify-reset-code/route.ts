@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { rateLimitKey, resetTokenHash } from "@/lib/auth";
-import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
+import { errorMessage } from "@/lib/errors";
+import { rateLimitKey, resetTokenHash } from "@/lib/server/auth";
+import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 
 export const runtime = "nodejs";
 
@@ -32,6 +33,13 @@ export async function POST(request: Request) {
       serverSecret: convexServerSecret(),
     });
 
+    if (valid === "locked") {
+      return NextResponse.json(
+        { error: "Too many attempts. Please request a new reset code." },
+        { status: 429, headers: { "Retry-After": "900" } },
+      );
+    }
+
     if (!valid) {
       return NextResponse.json(
         { error: "Invalid or expired reset code." },
@@ -42,8 +50,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Verify-reset-code error:", error);
-    const message =
-      error instanceof Error ? error.message : "Failed to verify reset code.";
+    const message = errorMessage(error, "Failed to verify reset code.");
     if (message.includes("Too many")) {
       return NextResponse.json(
         { error: message },

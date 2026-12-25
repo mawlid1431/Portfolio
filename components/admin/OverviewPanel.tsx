@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import type { AdminTab } from "@/lib/admin-nav";
+import type { AdminTab } from "@/lib/admin/nav";
 import {
   btnPrimary,
   formatDate,
   useAdminTokenHash,
-} from "@/lib/admin-hooks";
+} from "@/lib/admin/hooks";
 import { AdminSectionPanel, AdminStatCard } from "./AdminSectionPanel";
 import OverviewActivityChart, {
   type ActivityPoint,

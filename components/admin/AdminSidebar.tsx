@@ -13,7 +13,7 @@ import {
   ADMIN_NAV,
   isAdminNavSectionStart,
   type AdminTab,
-} from "@/lib/admin-nav";
+} from "@/lib/admin/nav";
 import { cn } from "@/lib/cn";
 
 const STORAGE_KEY = "admin-sidebar-collapsed";

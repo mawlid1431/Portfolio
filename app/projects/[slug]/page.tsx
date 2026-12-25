@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Footer from "@/components/Footer";
-import GlassButton from "@/components/GlassButton";
-import Portrait from "@/components/Portrait";
-import Reveal from "@/components/Reveal";
-import RelatedProjects from "@/components/RelatedProjects";
+import Footer from "@/components/layout/Footer";
+import GlassButton from "@/components/ui/GlassButton";
+import Portrait from "@/components/ui/Portrait";
+import Reveal from "@/components/ui/Reveal";
+import RelatedProjects from "@/components/projects/RelatedProjects";
 import SectionBadge from "@/components/ui/SectionBadge";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Icon from "@/components/ui/Icon";
 import SectionShell from "@/components/ui/SectionShell";
-import { fetchPublicProjects, fetchProjectBySlug } from "@/lib/projects-server";
+import { fetchPublicProjects, fetchProjectBySlug } from "@/lib/server/projects";
 import { projectImageUrl } from "@/lib/projects";
 
 export const revalidate = 60;

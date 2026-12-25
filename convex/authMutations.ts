@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
 import { checkRateLimit } from "./lib/rateLimit";
 import { getSessionByToken, parseDeviceLabel } from "./lib/session";
@@ -124,7 +124,7 @@ export const completePasswordReset = internalMutation({
       .unique();
 
     if (!resetToken || resetToken.usedAt || resetToken.expiresAt < Date.now()) {
-      throw new Error("Invalid or expired reset code");
+      throw new ConvexError("Invalid or expired reset code");
     }
 
     await ctx.db.patch("admins", resetToken.adminId, {

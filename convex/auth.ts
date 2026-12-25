@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -79,8 +79,8 @@ export const updateProfile = mutation({
   handler: async (ctx, args) => {
     const { admin } = await requireSession(ctx, args.tokenHash);
     const name = args.name.trim();
-    if (!name) throw new Error("Name is required");
-    if (name.length > 80) throw new Error("Name is too long");
+    if (!name) throw new ConvexError("Name is required");
+    if (name.length > 80) throw new ConvexError("Name is too long");
     await ctx.db.patch("admins", admin._id, {
       name,
       updatedAt: Date.now(),
@@ -123,7 +123,7 @@ export const requestPasswordReset = mutation({
     // Rate-limit BEFORE the existence check so the check itself is throttled.
     const allowed = await checkRateLimit(ctx, args.rateLimitKey, 3, 60 * 60 * 1000);
     if (!allowed) {
-      throw new Error("Too many reset requests. Try again in an hour.");
+      throw new ConvexError("Too many reset requests. Try again in an hour.");
     }
 
     const admin = await ctx.db
@@ -155,7 +155,7 @@ export const verifyPasswordResetCode = mutation({
     rateLimitKey: v.string(),
     serverSecret: v.string(),
   },
-  returns: v.boolean(),
+  returns: v.union(v.boolean(), v.literal("locked")),
   handler: async (ctx, args) => {
     assertServerSecret(args.serverSecret);
     // Per-email throttle (not IP-scoped) so rotating IPs can't help brute-force
@@ -172,9 +172,8 @@ export const verifyPasswordResetCode = mutation({
         .withIndex("by_email", (q) => q.eq("email", args.email.toLowerCase()))
         .unique();
       if (admin) await deleteUnusedResetTokens(ctx, admin._id);
-      throw new Error(
-        "Too many attempts. Please request a new reset code.",
-      );
+      // Returned, not thrown: throwing would roll back the invalidation above.
+      return "locked" as const;
     }
 
     const resetToken = await ctx.db
@@ -230,21 +229,18 @@ export const revokeSession = mutation({
     tokenHash: v.string(),
     sessionId: v.id("sessions"),
   },
-  returns: v.null(),
+  returns: v.object({ loggedOut: v.boolean() }),
   handler: async (ctx, args) => {
     const { admin, session: current } = await requireSession(ctx, args.tokenHash);
     const target = await ctx.db.get("sessions", args.sessionId);
 
     if (!target || target.adminId !== admin._id) {
-      throw new Error("Session not found");
+      throw new ConvexError("Session not found");
     }
 
     await ctx.db.delete("sessions", target._id);
 
-    if (target._id === current._id) {
-      throw new Error("CURRENT_SESSION_REVOKED");
-    }
-
-    return null;
+    // Reported as a value: throwing would roll the delete back.
+    return { loggedOut: target._id === current._id };
   },
 });

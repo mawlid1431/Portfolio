@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import EmailPreviewPanel from "@/components/admin/EmailPreviewPanel";
-import { ADMIN_PATH } from "@/lib/admin-path";
+import { ADMIN_PATH } from "@/lib/admin/path";
 
 export default function DevEmailPreviewPage() {
   if (process.env.NODE_ENV === "production") {

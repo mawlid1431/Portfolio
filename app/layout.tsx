@@ -2,11 +2,11 @@ import type { Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
-import { ConvexClientProvider } from "@/components/ConvexClientProvider";
-import SmoothScroll from "@/components/SmoothScroll";
-import Grain from "@/components/Grain";
-import Navbar from "@/components/Navbar";
-import { getStructuredData, rootMetadata } from "@/lib/site-metadata";
+import { ConvexClientProvider } from "@/components/layout/ConvexClientProvider";
+import SmoothScroll from "@/components/layout/SmoothScroll";
+import Grain from "@/components/layout/Grain";
+import Navbar from "@/components/layout/Navbar";
+import { getStructuredData, rootMetadata } from "@/lib/seo/site-metadata";
 
 // Malitos brand typefaces, self-hosted by next/font (no runtime Google request):
 // JetBrains Mono for headings/labels, Inter for body copy.

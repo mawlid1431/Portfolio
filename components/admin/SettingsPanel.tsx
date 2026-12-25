@@ -4,8 +4,8 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { ADMIN_PATH } from "@/lib/admin-path";
-import PasswordInput from "@/components/PasswordInput";
+import { ADMIN_PATH } from "@/lib/admin/path";
+import PasswordInput from "@/components/ui/PasswordInput";
 import {
   btnDanger,
   btnGhost,
@@ -15,7 +15,8 @@ import {
   labelClass,
   formatDate,
   useAdminSession,
-} from "@/lib/admin-hooks";
+} from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 
 type SessionRow = {
   _id: string;
@@ -85,9 +86,7 @@ export default function SettingsPanel() {
       setProfileSuccess("Profile updated.");
       void refresh();
     } catch (err) {
-      setProfileError(
-        err instanceof Error ? err.message : "Failed to update profile",
-      );
+      setProfileError(errorMessage(err, "Failed to update profile"));
     } finally {
       setProfileLoading(false);
     }

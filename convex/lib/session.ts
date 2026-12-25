@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 
@@ -35,7 +36,7 @@ export async function requireSession(
 ): Promise<{ session: Doc<"sessions">; admin: Doc<"admins"> }> {
   const result = await getSessionByToken(ctx, tokenHash);
   if (!result) {
-    throw new Error("Unauthorized");
+    throw new ConvexError("Unauthorized");
   }
 
   // Only mutations can write last-active timestamp

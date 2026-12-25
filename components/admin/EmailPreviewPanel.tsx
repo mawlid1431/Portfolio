@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import GlassButton from "@/components/GlassButton";
+import GlassButton from "@/components/ui/GlassButton";
 import {
   EMAIL_TEMPLATE_META,
   getEmailTemplatePreview,
   type EmailTemplateId,
-} from "@/lib/email-preview-data";
+} from "@/lib/email/preview-data";
 
 type Props = {
   /** When true, show "Send test email" (admin dashboard). */

@@ -63,7 +63,7 @@ Content lives in **Convex** (database). Images live in **Cloudinary** (CDN). The
 ### Admin CMS
 
 - [x] Secure login with httpOnly session cookies
-- [x] Dashboard with 8 panels: Overview, Projects, Images, Experience, Messages, FAQ, Socials, Settings
+- [x] Dashboard with 10 panels: Overview, Projects, Images, Experience, Education & Skills, FAQ, Messages, Socials, CV, Settings
 - [x] Real-time content updates via Convex subscriptions
 - [x] Cloudinary image upload from admin
 - [x] Draft / live project status + featured flag
@@ -77,7 +77,7 @@ Content lives in **Convex** (database). Images live in **Cloudinary** (CDN). The
 - [x] Rate limiting (login, contact, password reset)
 - [x] Idempotent contact form submissions
 - [x] bcrypt password hashing + HIBP breach check
-- [x] SSR with CMS fallbacks to `lib/data.ts`
+- [x] SSR pages that still render when the CMS is empty or unreachable
 - [x] Automated Convex deploy on Vercel build
 
 ## 1.3 Tech stack
@@ -161,7 +161,7 @@ flowchart TB
 
 | Surface | Read path | Write path |
 |---------|-----------|------------|
-| **Public pages** | Server Component → Convex public query → fallback `lib/data.ts` | Contact form → `/api/contact` → Convex + email |
+| **Public pages** | Server Component → Convex public query (empty section if it fails) | Contact form → `/api/contact` → Convex + email |
 | **Admin dashboard** | Client `useQuery()` — live reactive | Convex mutations + `/api/upload` |
 | **Auth** | `/api/auth/me` → Convex session lookup | `/api/auth/login` → Convex action → cookie |
 
@@ -223,28 +223,20 @@ sequenceDiagram
   alt CMS has data
     C-->>N: Project documents
   else Empty CMS
-    N->>N: Fallback to static data
+    N->>N: Render without that section
   end
   N->>N: Build image URLs
   N-->>U: HTML response
   U->>CL: Fetch optimized images
 ```
 
-## 2.5 Content fallback strategy
+## 2.5 When the CMS is empty or unreachable
 
-Public pages **always render**, even before CMS is populated:
+Public pages **always render**:
 
-1. Server fetches from Convex public queries (`listPublic`, etc.)
-2. If Convex returns **empty** or **errors**, falls back to static defaults in `lib/data.ts`
-3. Once you add content in admin, Convex data takes over automatically
-
-| Content type | Convex query | Fallback file |
-|--------------|--------------|---------------|
-| Projects | `projects.listPublic` | `lib/data.ts` → `PROJECTS` |
-| FAQ | `faqs.listPublic` | `lib/data.ts` → `FAQS` |
-| Experience | `experiences.listPublic` | `lib/data.ts` → `EXPERIENCE` |
-| Social links | `socialLinks.listPublic` | `lib/data.ts` → `SOCIALS` |
-| Site images | `siteImages.listPublic` | `lib/data.ts` → `IMAGES` |
+- **CMS content** (projects, FAQ, experience, education, skills, socials) comes only from Convex. If a query fails or returns nothing, the list is empty.
+- **Site images** fall back to the default Cloudinary paths (`devmalitos/hero`, …) in `lib/server/images.ts`.
+- **Static copy** (stats, pillars, services, testimonials) lives in `lib/data.ts` and is edited in code.
 
 ---
 
@@ -347,8 +339,11 @@ erDiagram
 | `projects` | Portfolio case studies | `by_slug`, `by_created`, `by_year` |
 | `siteImages` | Hero, portrait, section images | `by_key` |
 | `experiences` | Work history entries | `by_sort` |
+| `educations` | Education entries | `by_sort` |
+| `skillGroups` | Grouped skills / tech stack | `by_sort` |
 | `faqs` | FAQ Q&A pairs | `by_sort` |
 | `socialLinks` | Footer / social URLs | `by_sort` |
+| `cvDocuments` | The CV file offered in the navbar | `by_updated` |
 | `contactMessages` | Inbound contact submissions | `by_created` |
 | `passwordResetTokens` | Hashed 6-digit reset codes | `by_token`, `by_admin` |
 | `rateLimits` | Sliding-window rate limits | `by_key` |
@@ -377,12 +372,20 @@ erDiagram
 | `projects.ts` | `listPublic`, `getBySlugPublic` | `list` | `create`, `update`, `remove` |
 | `siteImages.ts` | `listPublic` | `list` | `upsert`, `remove` |
 | `experiences.ts` | `listPublic` | `list` | `create`, `update`, `remove` |
+| `educations.ts` | `listPublic` | `list` | `create`, `update`, `remove` |
+| `skills.ts` | `listPublic` | `list` | `create`, `update`, `remove` |
 | `faqs.ts` | `listPublic` | `list` | `create`, `update`, `remove` |
 | `socialLinks.ts` | `listPublic` | `list` | `create`, `update`, `remove` |
 | `messages.ts` | — | `list` | `create`, `markRead`, `markUnread`, `remove` |
 | `dashboard.ts` | — | `overview` | `importDefaults` |
 
 > All admin mutations require a valid `tokenHash` from the session cookie.
+
+### Errors
+
+Throw `ConvexError("message")` for anything the user should read. Production Convex replaces the text of a plain `Error` with "Server Error". On the Next.js side, read it with `errorMessage()` from `lib/errors.ts`.
+
+A mutation that throws is rolled back, so return a value instead when its writes must be kept.
 
 ---
 
@@ -561,7 +564,7 @@ Open **[http://localhost:3000](http://localhost:3000)**.
 
 ## 5.2 Create your first admin
 
-> The admin panel path is defined in `lib/admin-path.ts` (kept out of docs on purpose).
+> The admin panel path is defined in `lib/admin/path.ts` (kept out of docs on purpose).
 
 Only works when **no admin exists** in the database:
 
@@ -610,7 +613,7 @@ bunx convex dev               bun dev
 |----------|:--------:|--------------|-------------|
 | `NEXT_PUBLIC_CONVEX_URL` | ✅ | Local, Vercel | Convex deployment URL (auto-set during Vercel build) |
 | `NEXT_PUBLIC_CONVEX_SITE_URL` | — | Local | Convex HTTP actions URL |
-| `CONVEX_DEPLOYMENT` | ✅ Local | `.env.local` only | Dev deployment name, e.g. `dev:striped-starfish-858` |
+| `CONVEX_DEPLOYMENT` | ✅ Local | `.env.local` only | Dev deployment name, e.g. `dev:your-deployment-name` |
 | `CONVEX_DEPLOY_KEY` | ✅ Prod | Vercel only | Production deploy key from Convex dashboard |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | ✅ | Local, Vercel | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | ✅ | Local, Vercel | Server-side upload key |
@@ -623,6 +626,9 @@ bunx convex dev               bun dev
 | `SMTP_FROM` | — | Local, Vercel | From address (defaults to `SMTP_USER`) |
 | `CONTACT_TO` | ✅ | Local, Vercel | Where contact form emails are sent |
 | `ADMIN_SETUP_KEY` | ✅ | Local, Vercel, **Convex prod** | Long random string for admin bootstrap |
+| `CONVEX_SERVER_SECRET` | ✅ | Local, Vercel, **Convex** | Shared secret (32+ characters, same value everywhere). Login, password reset and the contact form fail without it |
+| `GOOGLE_SITE_VERIFICATION` | — | Local, Vercel | Google Search Console tag |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | — | `.env.local` only | Used by the seed scripts |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | Local, Vercel | `http://localhost:3000` locally; `https://malitos.tech` in prod |
 
 > **Never commit `.env.local`.** Use `.env.example` as the template.
@@ -640,6 +646,10 @@ bunx convex dev               bun dev
 | `bun run start` | Serve production build |
 | `bun run lint` | ESLint |
 | `bun run seed:images` | Upload default images to Cloudinary |
+| `bun run seed:admin` | Create the first admin account |
+| `bun run seed:convex` | Import default CMS content |
+| `bun run prepare:vercel` | Generate `.env.vercel.import` from `.env.local` |
+| `bun run test:email` | Send every email template to `CONTACT_TO` |
 | `bun run verify:deploy` | Pre-flight env check |
 
 ### `vercel.json`
@@ -657,7 +667,7 @@ bunx convex dev               bun dev
 |---------|-------|-----|
 | `installCommand` | `bun install` | Project uses Bun, not npm |
 | `buildCommand` | `bun run build` | Deploys Convex then builds Next.js |
-| `regions` | `cdg1` (Paris) | Close to Convex `eu-west-1` deployment |
+| `regions` | `cdg1` (Paris) | Where server code runs. Production Convex is in `ap-southeast-2` (Sydney), so each query crosses regions |
 
 ---
 
@@ -681,7 +691,7 @@ bunx convex dev               bun dev
 | Route | File | Auth | Description |
 |-------|------|:----:|-------------|
 | `/<admin-path>` | `app/<admin-path>/page.tsx` | — | Login + forgot password |
-| `/<admin-path>/dashboard` | `app/<admin-path>/dashboard/page.tsx` | ✅ | CMS dashboard (8 panels) |
+| `/<admin-path>/dashboard` | `app/<admin-path>/dashboard/page.tsx` | ✅ | CMS dashboard (10 panels) |
 | `/<admin-path>/reset-password` | `app/<admin-path>/reset-password/page.tsx` | — | Enter 6-digit reset code |
 
 ## 7.3 API routes
@@ -692,35 +702,39 @@ bunx convex dev               bun dev
 | `/api/auth/logout` | POST | Cookie | Clear session |
 | `/api/auth/me` | GET | Cookie | Current admin + `tokenHash` |
 | `/api/auth/forgot-password` | POST | — | Email 6-digit reset code |
+| `/api/auth/verify-reset-code` | POST | — | Check a reset code before asking for the new password |
 | `/api/auth/reset-password` | POST | — | Verify code + set password |
 | `/api/auth/change-password` | POST | Cookie | Change password (Settings) |
 | `/api/auth/sessions` | GET | Cookie | List active sessions |
 | `/api/auth/sessions` | DELETE | Cookie | Revoke session by ID |
 | `/api/contact` | POST | — | Save message + send emails |
-| `/api/upload` | POST | Cookie | Upload image to Cloudinary |
+| `/api/upload` | POST, DELETE | Cookie | Upload or delete a Cloudinary asset |
+| `/api/upload/sign` | POST | Cookie | Signature for direct browser uploads |
+| `/api/media-library` | GET | Cookie | List uploaded assets |
+| `/api/admin/test-email` | POST | Cookie | Send a template to the signed-in admin |
 | `/api/setup` | POST | Setup key | One-time admin creation |
-| `/api/projects` | GET | — | Public projects JSON |
+| `/api/projects` | GET, POST | Cookie | List or create projects |
 | `/api/messages` | GET | Cookie | Admin message list |
 
 ## 7.4 Public components
 
 | Component | File | Purpose |
 |-----------|------|---------|
-| `Navbar` | `components/Navbar.tsx` | Fixed nav, mobile drawer, theme toggle |
-| `Hero` | `components/Hero.tsx` | Scroll-driven hero with portrait |
-| `Stats` | `components/Stats.tsx` | Animated stat counters |
-| `Pillars` | `components/Pillars.tsx` | Scroll-pinned value pillars |
-| `Work` | `components/Work.tsx` | Featured projects section |
-| `ProjectCard` | `components/ProjectCard.tsx` | Project grid card |
-| `Services` | `components/Services.tsx` | Services offered |
-| `Faq` | `components/Faq.tsx` | FAQ accordion |
-| `ContactForm` | `components/ContactForm.tsx` | Contact form with validation |
-| `Footer` | `components/Footer.tsx` | Social links + legal links |
-| `GlassButton` | `components/GlassButton.tsx` | Branded CTA button |
-| `ThemeToggle` | `components/ThemeToggle.tsx` | Dark / light mode switch |
+| `Navbar` | `components/layout/Navbar.tsx` | Fixed nav, mobile drawer, theme toggle |
+| `Hero` | `components/home/Hero.tsx` | Scroll-driven hero with portrait |
+| `Stats` | `components/home/Stats.tsx` | Animated stat counters |
+| `Pillars` | `components/home/Pillars.tsx` | Scroll-pinned value pillars |
+| `Work` | `components/home/Work.tsx` | Featured projects section |
+| `ProjectCard` | `components/projects/ProjectCard.tsx` | Project grid card |
+| `Services` | `components/home/Services.tsx` | Services offered |
+| `Faq` | `components/home/Faq.tsx` | FAQ accordion |
+| `ContactForm` | `components/contact/ContactForm.tsx` | Contact form with validation |
+| `Footer` | `components/layout/Footer.tsx` | Social links + legal links |
+| `GlassButton` | `components/ui/GlassButton.tsx` | Branded CTA button |
+| `ThemeToggle` | `components/layout/ThemeToggle.tsx` | Dark / light mode switch |
 | `Dino404` | `components/Dino404/` | 404 page + canvas game |
-| `SmoothScroll` | `components/SmoothScroll.tsx` | Lenis smooth scroll (desktop) |
-| `Grain` | `components/Grain.tsx` | Film grain overlay |
+| `SmoothScroll` | `components/layout/SmoothScroll.tsx` | Lenis smooth scroll (desktop) |
+| `Grain` | `components/layout/Grain.tsx` | Film grain overlay |
 
 ## 7.5 Admin components
 
@@ -730,6 +744,8 @@ bunx convex dev               bun dev
 | `ProjectsPanel` | `components/admin/ProjectsPanel.tsx` | CRUD projects |
 | `ImagesPanel` | `components/admin/ImagesPanel.tsx` | Manage site section images |
 | `ExperiencePanel` | `components/admin/ExperiencePanel.tsx` | Work history CRUD |
+| `EducationSkillsPanel` | `components/admin/EducationSkillsPanel.tsx` | Education and skills CRUD |
+| `CvPanel` | `components/admin/CvPanel.tsx` | Upload or remove the CV |
 | `MessagesPanel` | `components/admin/MessagesPanel.tsx` | Contact inbox |
 | `FaqPanel` | `components/admin/FaqPanel.tsx` | FAQ CRUD |
 | `SocialsPanel` | `components/admin/SocialsPanel.tsx` | Social link CRUD |
@@ -738,67 +754,48 @@ bunx convex dev               bun dev
 
 ## 7.6 Library modules (`lib/`)
 
-| Module | Purpose |
+| Folder / module | Purpose |
 |--------|---------|
-| `auth.ts` | Token generation, hashing, rate limit keys, reset codes |
-| `session-server.ts` | Read session cookie on server |
-| `convex.ts` | Convex HTTP client singleton |
-| `cms-server.ts` | SSR fetch FAQ, experience, socials (+ fallbacks) |
-| `projects-server.ts` | SSR fetch projects (+ fallbacks) |
-| `images-server.ts` | SSR fetch site images (+ fallbacks) |
-| `cloudinary.ts` | Client-side Cloudinary URL builder |
-| `cloudinary-server.ts` | Server-side Cloudinary upload |
-| `email.ts` | Nodemailer transport |
-| `email-templates.ts` | HTML email templates (contact, reset) |
-| `admin-hooks.ts` | `useAdminSession`, shared admin UI classes |
-| `data.ts` | Static fallback content (projects, FAQ, etc.) |
+| `server/` | **Server-only.** `convex` (HTTP client), `auth` (tokens, hashing, client IP), `session` + `session-cookie`, `api-cors`, `cloudinary` (upload, list, delete), and the page data loaders `cms`, `projects`, `images` |
+| `admin/` | `path` (admin URL), `nav` (dashboard tabs), `hooks` (`useAdminSession`, shared form classes) |
+| `email/` | `send` (SMTP), `templates`, `preview-data`, `mask-email` |
+| `seo/` | `site-metadata`, `structured-data`, `keywords` |
+| `errors.ts` | `errorMessage()`: safe, readable text from any caught error |
+| `data.ts` | Static site copy (stats, pillars, services, testimonials) |
+| `cloudinary.ts` | Cloudinary URL builder (safe in the browser) |
+| `projects.ts` | Project type and image URL helper |
 | `password.ts` | Password strength validation |
-| `mask-email.ts` | Email masking for forgot-password UI |
-| `idempotency.ts` | Contact form duplicate protection |
-| `glass-button-classes.ts` | Glass button Tailwind classes |
-| `useSubmitLock.ts` | Prevent double form submissions |
+| `idempotency.ts` · `useSubmitLock.ts` | Duplicate-submit protection |
+| `cn.ts` · `glass-button-classes.ts` | Class name helpers |
 
 ## 7.7 Project file tree
 
 ```
 devmalitos/
-├── app/
-│   ├── layout.tsx              # Root: Navbar, SmoothScroll, Grain, fonts
-│   ├── globals.css               # Design tokens, glass buttons, theme
-│   ├── loading.tsx               # Global loading state
-│   ├── page.tsx                  # Home
-│   ├── about/page.tsx
-│   ├── contact/page.tsx
-│   ├── projects/page.tsx
-│   ├── projects/[slug]/page.tsx
-│   ├── privacy/page.tsx
-│   ├── terms/page.tsx
-│   ├── not-found.tsx             # 404 page
-│   ├── admin/
-│   │   ├── layout.tsx            # ConvexClientProvider wrapper
-│   │   ├── page.tsx              # Login
-│   │   ├── dashboard/page.tsx    # CMS dashboard
-│   │   └── reset-password/page.tsx
-│   └── api/                      # Route handlers (see §7.3)
-├── components/                   # UI components (see §7.4–7.5)
-├── convex/                       # Backend (see §3.3)
-│   ├── schema.ts
-│   ├── auth.ts · authActions.ts · authMutations.ts
-│   ├── projects.ts · siteImages.ts · experiences.ts
-│   ├── faqs.ts · socialLinks.ts · messages.ts
-│   ├── dashboard.ts · admins.ts
-│   └── lib/session.ts · rateLimit.ts
-├── lib/                          # Shared utilities (see §7.6)
-├── scripts/
-│   ├── seed-cloudinary.mjs       # Upload default images
-│   └── verify-deploy-env.mjs     # Pre-deploy env checker
-├── middleware.ts                 # Admin route guard + security headers
-├── next.config.ts                # Cloudinary image domains
-├── vercel.json                   # Vercel build config
-├── .env.example                  # Env template (safe to commit)
-├── bun.lock                      # Bun lockfile (commit this)
-└── README.md                     # This file
+├── app/                      # Routes only (pages, API handlers, metadata)
+│   ├── <admin-path>/         # Login, dashboard, reset password
+│   ├── api/                  # Route handlers (see §7.3)
+│   └── about/ contact/ projects/ privacy/ terms/ dev/
+├── components/
+│   ├── layout/               # Used across pages: Navbar, Footer, Finale, theme, providers
+│   ├── home/                 # Home page sections
+│   ├── projects/             # Project cards, grid, related projects
+│   ├── contact/              # Contact form
+│   ├── admin/                # Dashboard panels and their building blocks
+│   ├── ui/                   # Generic reusable pieces: buttons, icons, headings
+│   └── Dino404/              # 404 page game
+├── lib/                      # Shared logic (see §7.6)
+│   └── server/ admin/ email/ seo/
+├── convex/                   # Backend: schema, queries, mutations (see §3.3)
+│   └── lib/                  # Session, rate limit, URL, secret helpers
+├── scripts/                  # Build, seed and env scripts
+│   └── lib/convex-url.mjs    # The production Convex URL, in one place
+├── proxy.ts                  # Admin route guard, CSP, API CORS
+├── next.config.ts            # Security headers, image domains
+└── vercel.json               # Vercel build config
 ```
+
+**Where new code goes:** used by one page → that page's folder in `components/`; reusable and generic → `components/ui/`; touches secrets, cookies or the database → `lib/server/`.
 
 ---
 
@@ -812,6 +809,8 @@ flowchart TB
   CMS --> Projects["Projects"]
   CMS --> Images["Images"]
   CMS --> Experience["Experience"]
+  CMS --> Education["Education & Skills"]
+  CMS --> CV["CV"]
   CMS --> Messages["Messages"]
   CMS --> FAQ["FAQ"]
   CMS --> Socials["Socials"]
@@ -914,6 +913,7 @@ Ensure `bun.lock` is committed. Vercel detects Bun automatically.
 | `SMTP_FROM` | Your Gmail |
 | `CONTACT_TO` | Inbox for contact form |
 | `ADMIN_SETUP_KEY` | Strong random string |
+| `CONVEX_SERVER_SECRET` | Long random string (32+ characters) |
 | `NEXT_PUBLIC_SITE_URL` | `https://malitos.tech` |
 
 > Do **not** set `CONVEX_DEPLOYMENT` on Vercel.
@@ -921,6 +921,7 @@ Ensure `bun.lock` is committed. Vercel detects Bun automatically.
 ### Step 4 — Set Convex production env
 Convex Dashboard → **Production** → Settings → Environment Variables:
 - `ADMIN_SETUP_KEY` — **must match** Vercel value
+- `CONVEX_SERVER_SECRET` — **must match** Vercel value
 
 ### Step 5 — Deploy
 Push to `main` or click Deploy in Vercel. Build runs:
@@ -959,14 +960,14 @@ bun run verify:deploy
 - [ ] `bun run verify:deploy` passes
 - [ ] Admin account created via `/api/setup`
 - [ ] Contact form tested on production
-- [ ] CMS content populated (or fallbacks acceptable)
+- [ ] CMS content populated
 
 ## 9.3 Convex dashboard
 
 | Environment | Command | Dashboard |
 |-------------|---------|-----------|
-| Development | `bunx convex dev` | [striped-starfish-858](https://dashboard.convex.dev/t/mowlid-mohamoud-haibe/devmalitos/striped-starfish-858) |
-| Production | `bun run build` (on Vercel) | Same project → Production tab |
+| Development | `bunx convex dev` | The deployment in your `.env.local` (`CONVEX_DEPLOYMENT`) |
+| Production | `bun run build` (on Vercel) | `prestigious-marten-366` |
 
 ---
 
@@ -1005,7 +1006,7 @@ flowchart TD
 
 | Property | Value |
 |----------|-------|
-| Name | `malitos_session` |
+| Name | `__Host-malitos_session` in production, `malitos_session` locally |
 | Type | httpOnly |
 | Secure | `true` in production |
 | SameSite | `Lax` |
@@ -1020,19 +1021,18 @@ flowchart TD
 
 | Token | Dark mode | Light mode | Usage |
 |-------|-----------|------------|-------|
-| `--ink` | `#070707` | `#f4eee1` | Page background |
-| `--ink-soft` | `#0e0f0e` | `#fdfaf2` | Cards, panels |
-| `--cream` | `#f4eee1` | `#070707` | Primary text |
+| `--ink` | `#04070d` | `#eef1f6` | Page background |
+| `--ink-soft` | `#10131c` | `#ffffff` | Cards, panels |
+| `--cream` | `#d5dbe6` | `#10131c` | Primary text |
 | `--cream-dim` | muted cream | muted dark | Secondary text |
-| `--emerald-glow` | `#10b981` | `#0d9f6e` | Accents, borders |
-| `--emerald-bright` | `#34d399` | `#047857` | CTAs, highlights |
+| `--accent` | `#a6daff` | `#17639a` | Accents, links, CTAs |
 
 ## 11.2 Typography
 
 | Role | Font | CSS variable | Usage |
 |------|------|--------------|-------|
-| Display | Anton | `--font-display` | Headlines, logo, 404 number |
-| Body | Manrope | `--font-body` | Paragraphs, UI text |
+| Display | JetBrains Mono | `--font-display` | Headlines, logo, 404 number |
+| Body | Inter | `--font-body` | Paragraphs, UI text |
 
 Applied via `font-display` and default body classes in `app/layout.tsx`.
 
@@ -1071,7 +1071,7 @@ Applied via `font-display` and default body classes in `app/layout.tsx`.
 | Upload returns 401 | Not logged in | Sign in to admin first |
 | Upload returns 400 folder | Wrong folder path | Use `devmalitos/projects/...` or `devmalitos/hero` |
 | Vercel build fails on Convex | Missing deploy key | Add `CONVEX_DEPLOY_KEY` to Vercel env |
-| CMS changes not on public site | Empty Convex + fallback active | Add content in admin; verify Convex dev is synced |
+| CMS changes not on public site | Site and admin use different Convex deployments | Compare `NEXT_PUBLIC_CONVEX_URL` in both places |
 | iOS input zoom | Font size under 16px | Already fixed globally in `globals.css` |
 | 404 page missing nav | Old cached build | Rebuild; ensure latest `not-found.tsx` |
 | README diagrams not visible | Viewing on Vercel or raw MD app | Open README on **GitHub.com** in the repo; Mermaid renders there automatically |
@@ -1111,7 +1111,6 @@ If locked out:
 | **public query** | Convex query callable without auth; used on public pages |
 | **action** | Convex function that can call external APIs (bcrypt, HIBP) |
 | **SSR** | Server-Side Rendering — pages built on server with fresh CMS data |
-| **fallback** | Static default content in `lib/data.ts` when CMS is empty |
 | **Cloudinary publicId** | Image path like `devmalitos/projects/my-app` |
 | **OTP** | One-time password — the 6-digit reset code |
 | **idempotencyKey** | Unique key preventing duplicate contact form submissions |

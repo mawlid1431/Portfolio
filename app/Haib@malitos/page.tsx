@@ -3,11 +3,11 @@
 import Logo from "@/components/ui/Logo";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import GlassButton from "@/components/GlassButton";
-import PasswordInput from "@/components/PasswordInput";
-import ThemeToggle from "@/components/ThemeToggle";
-import { maskEmail } from "@/lib/mask-email";
-import { ADMIN_DASHBOARD_PATH, ADMIN_RESET_PATH, isAdminPath } from "@/lib/admin-path";
+import GlassButton from "@/components/ui/GlassButton";
+import PasswordInput from "@/components/ui/PasswordInput";
+import ThemeToggle from "@/components/layout/ThemeToggle";
+import { maskEmail } from "@/lib/email/mask-email";
+import { ADMIN_DASHBOARD_PATH, ADMIN_RESET_PATH, isAdminPath } from "@/lib/admin/path";
 
 export default function AdminLoginPage() {
   const router = useRouter();

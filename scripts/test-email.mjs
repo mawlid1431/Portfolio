@@ -41,7 +41,7 @@ if (!user || !pass || !to) {
 // logo must point at the live site: inboxes can't load images from localhost.
 process.env.NEXT_PUBLIC_SITE_URL = "https://malitos.tech";
 const { contactAdminEmail, contactUserEmail, passwordResetCodeEmail } =
-  await import("../lib/email-templates.ts");
+  await import("../lib/email/templates.ts");
 
 const templates = [
   { id: "password-reset", ...passwordResetCodeEmail({ code: "482910" }) },

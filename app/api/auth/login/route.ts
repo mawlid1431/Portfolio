@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorMessage } from "@/lib/errors";
 import { cookies } from "next/headers";
 import {
   SESSION_COOKIE,
@@ -6,8 +7,8 @@ import {
   getClientIp,
   hashValue,
   rateLimitKey,
-} from "@/lib/auth";
-import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
+} from "@/lib/server/auth";
+import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 
 export async function POST(request: Request) {
   try {
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, admin });
   } catch (error) {
     console.error("Login error:", error);
-    const raw = error instanceof Error ? error.message : "";
+    const raw = errorMessage(error, "");
     if (/Too many/i.test(raw)) {
       return NextResponse.json(
         { error: raw },

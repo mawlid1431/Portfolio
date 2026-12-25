@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { createHash } from "crypto";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { action } from "./_generated/server";
 import { internal } from "./_generated/api";
@@ -41,13 +41,13 @@ async function isPasswordLeaked(password: string): Promise<boolean> {
       `https://api.pwnedpasswords.com/range/${prefix}`,
       { headers: { "Add-Padding": "true" } },
     );
-    if (!response.ok) throw new Error(PASSWORD_CHECK_UNAVAILABLE);
+    if (!response.ok) throw new ConvexError(PASSWORD_CHECK_UNAVAILABLE);
     body = await response.text();
   } catch (error) {
     if (error instanceof Error && error.message === PASSWORD_CHECK_UNAVAILABLE) {
       throw error;
     }
-    throw new Error(PASSWORD_CHECK_UNAVAILABLE);
+    throw new ConvexError(PASSWORD_CHECK_UNAVAILABLE);
   }
   return body.split("\n").some((line) => line.startsWith(`${suffix}:`));
 }
@@ -56,10 +56,10 @@ async function isPasswordLeaked(password: string): Promise<boolean> {
  * huge input is a CPU-DoS vector, so cap length. */
 function assertPasswordPolicy(password: string): void {
   if (password.length < 8) {
-    throw new Error("Password must be at least 8 characters.");
+    throw new ConvexError("Password must be at least 8 characters.");
   }
   if (password.length > 200) {
-    throw new Error("Password must be at most 200 characters.");
+    throw new ConvexError("Password must be at most 200 characters.");
   }
 }
 
@@ -86,7 +86,7 @@ export const login = action({
       windowMs: 15 * 60 * 1000,
     });
     if (!allowed) {
-      throw new Error("Too many login attempts. Try again in 15 minutes.");
+      throw new ConvexError("Too many login attempts. Try again in 15 minutes.");
     }
 
     const admin = await ctx.runQuery(internal.admins.getByEmail, {
@@ -94,7 +94,7 @@ export const login = action({
     });
 
     if (!admin || !(await verifyPassword(args.password, admin.passwordHash))) {
-      throw new Error("Invalid email or password");
+      throw new ConvexError("Invalid email or password");
     }
 
     return await ctx.runMutation(internal.authMutations.createSession, {
@@ -119,20 +119,20 @@ export const changePassword = action({
     const session = await ctx.runQuery(internal.authMutations.getSessionAdmin, {
       tokenHash: args.tokenHash,
     });
-    if (!session) throw new Error("Unauthorized");
+    if (!session) throw new ConvexError("Unauthorized");
 
     if (!(await verifyPassword(args.currentPassword, session.passwordHash))) {
-      throw new Error("Current password is incorrect");
+      throw new ConvexError("Current password is incorrect");
     }
 
     if (args.currentPassword === args.newPassword) {
-      throw new Error("New password must be different from current password");
+      throw new ConvexError("New password must be different from current password");
     }
 
     assertPasswordPolicy(args.newPassword);
 
     if (await isPasswordLeaked(args.newPassword)) {
-      throw new Error(
+      throw new ConvexError(
         "This password has appeared in a data breach. Please choose a different password.",
       );
     }
@@ -169,13 +169,13 @@ export const resetPassword = action({
       { key: args.rateLimitKey, limit: 10, windowMs: 15 * 60 * 1000 },
     );
     if (!allowed) {
-      throw new Error("Too many attempts. Please request a new reset code.");
+      throw new ConvexError("Too many attempts. Please request a new reset code.");
     }
 
     assertPasswordPolicy(args.newPassword);
 
     if (await isPasswordLeaked(args.newPassword)) {
-      throw new Error(
+      throw new ConvexError(
         "This password has appeared in a data breach. Please choose a different password.",
       );
     }
@@ -201,7 +201,7 @@ export const initializeAdmin = action({
     assertPasswordPolicy(args.password);
 
     if (await isPasswordLeaked(args.password)) {
-      throw new Error("Password has been found in a data breach. Choose another.");
+      throw new ConvexError("Password has been found in a data breach. Choose another.");
     }
 
     const passwordHash = await hashPassword(args.password);

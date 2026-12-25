@@ -1,14 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { errorMessage } from "@/lib/errors";
 import {
   generateResetCode,
   getClientIp,
   rateLimitKey,
   resetTokenHash,
-} from "@/lib/auth";
-import { api, getConvexClient, convexServerSecret } from "@/lib/convex";
-import { sendEmail } from "@/lib/email";
-import { passwordResetCodeEmail } from "@/lib/email-templates";
-import { maskEmail } from "@/lib/mask-email";
+} from "@/lib/server/auth";
+import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
+import { sendEmail } from "@/lib/email/send";
+import { passwordResetCodeEmail } from "@/lib/email/templates";
+import { maskEmail } from "@/lib/email/mask-email";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -36,13 +37,21 @@ export async function POST(request: Request) {
 
     // Send the code only when the account exists, but always return the same
     // generic 200 response so the endpoint can't reveal which emails are admins.
-    if (result?.email) {
-      const template = passwordResetCodeEmail({ code });
-      await sendEmail({
-        to: result.email,
-        subject: template.subject,
-        text: template.text,
-        html: template.html,
+    // Sent after the response so neither timing nor an SMTP failure gives it away.
+    const to = result?.email;
+    if (to) {
+      after(async () => {
+        try {
+          const template = passwordResetCodeEmail({ code });
+          await sendEmail({
+            to,
+            subject: template.subject,
+            text: template.text,
+            html: template.html,
+          });
+        } catch (error) {
+          console.error("Forgot-password: reset email failed to send:", error);
+        }
       });
     }
 
@@ -52,8 +61,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Forgot-password error:", error);
-    const message =
-      error instanceof Error ? error.message : "Failed to send reset email";
+    const message = errorMessage(error, "Failed to send reset email");
     if (message.includes("Too many")) {
       return NextResponse.json(
         { error: message },

@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import AdminModal from "./AdminModal";
+import AdminViewField from "./AdminViewField";
 import AdminEntityCard, { adminGridClass } from "./AdminEntityCard";
 import {
   btnGhost,
@@ -12,7 +13,8 @@ import {
   inputClass,
   labelClass,
   useAdminTokenHash,
-} from "@/lib/admin-hooks";
+} from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 
 type Draft = { label: string; href: string; sortOrder: number };
 
@@ -23,15 +25,6 @@ type SocialItem = NonNullable<
 type ModalMode = "closed" | "create" | "edit" | "view";
 
 const empty: Draft = { label: "", href: "", sortOrder: 0 };
-
-function ViewField({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className={labelClass}>{label}</p>
-      <p className="mt-1 break-all text-sm text-cream">{value}</p>
-    </div>
-  );
-}
 
 export default function SocialsPanel() {
   const tokenHash = useAdminTokenHash();
@@ -48,7 +41,10 @@ export default function SocialsPanel() {
   const [modalMode, setModalMode] = useState<ModalMode>("closed");
   const [viewItem, setViewItem] = useState<SocialItem | null>(null);
 
+  const [error, setError] = useState("");
+
   const closeModal = () => {
+    setError("");
     setModalMode("closed");
     setEditingId(null);
     setViewItem(null);
@@ -81,12 +77,17 @@ export default function SocialsPanel() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!tokenHash) return;
-    if (editingId) {
-      await update({ tokenHash, socialId: editingId, ...draft });
-    } else {
-      await create({ tokenHash, ...draft });
+    setError("");
+    try {
+      if (editingId) {
+        await update({ tokenHash, socialId: editingId, ...draft });
+      } else {
+        await create({ tokenHash, ...draft });
+      }
+      closeModal();
+    } catch (err) {
+      setError(errorMessage(err, "Failed to save"));
     }
-    closeModal();
   };
 
   if (!tokenHash || items === undefined) {
@@ -144,9 +145,9 @@ export default function SocialsPanel() {
       >
         {modalMode === "view" && viewItem ? (
           <div className="flex flex-col gap-4">
-            <ViewField label="Platform" value={viewItem.label} />
-            <ViewField label="URL" value={viewItem.href} />
-            <ViewField label="Sort order" value={String(viewItem.sortOrder)} />
+            <AdminViewField label="Platform" value={viewItem.label} />
+            <AdminViewField label="URL" value={viewItem.href} />
+            <AdminViewField label="Sort order" value={String(viewItem.sortOrder)} />
           </div>
         ) : isFormOpen ? (
           <form id="social-form" onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -184,6 +185,7 @@ export default function SocialsPanel() {
                 }
               />
             </div>
+            {error && <p className="text-xs text-red-400">{error}</p>}
           </form>
         ) : null}
       </AdminModal>

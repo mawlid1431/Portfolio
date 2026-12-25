@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Footer from "@/components/Footer";
-import GlassButton from "@/components/GlassButton";
-import Reveal from "@/components/Reveal";
-import ScrollZoomReveal from "@/components/ScrollZoomReveal";
+import Footer from "@/components/layout/Footer";
+import GlassButton from "@/components/ui/GlassButton";
+import Reveal from "@/components/ui/Reveal";
+import ScrollZoomReveal from "@/components/ui/ScrollZoomReveal";
 import CardGlow from "@/components/ui/CardGlow";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionBadge from "@/components/ui/SectionBadge";
@@ -13,14 +13,14 @@ import {
   fetchPublicEducation,
   fetchPublicExperiences,
   fetchPublicSkills,
-} from "@/lib/cms-server";
+} from "@/lib/server/cms";
 import {
   fetchSiteImageMap,
   resolveSiteImage,
   resolveSiteVideo,
   resolveSiteVideoPoster,
-} from "@/lib/images-server";
-import { seoAboutDescription } from "@/lib/seo-keywords";
+} from "@/lib/server/images";
+import { seoAboutDescription } from "@/lib/seo/keywords";
 
 export const metadata: Metadata = {
   title: "About Mowlid Haibe",

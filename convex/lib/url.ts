@@ -1,3 +1,5 @@
+import { ConvexError } from "convex/values";
+
 /**
  * Normalize a user-supplied URL to a safe http(s) absolute URL, or undefined.
  * Rejects `javascript:`, `data:`, and other schemes that become stored XSS
@@ -12,11 +14,11 @@ export function sanitizeHttpUrl(input: string | undefined): string | undefined {
   try {
     parsed = new URL(trimmed);
   } catch {
-    throw new Error("Enter a valid URL starting with https://");
+    throw new ConvexError("Enter a valid URL starting with https://");
   }
 
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    throw new Error("URL must start with http:// or https://");
+    throw new ConvexError("URL must start with http:// or https://");
   }
   return parsed.toString();
 }
@@ -27,18 +29,18 @@ export function sanitizeHttpUrl(input: string | undefined): string | undefined {
  */
 export function sanitizeLinkHref(input: string): string {
   const trimmed = input.trim();
-  if (!trimmed) throw new Error("Link is required");
+  if (!trimmed) throw new ConvexError("Link is required");
 
   let parsed: URL;
   try {
     parsed = new URL(trimmed);
   } catch {
-    throw new Error("Enter a valid link (https://, mailto:, or tel:)");
+    throw new ConvexError("Enter a valid link (https://, mailto:, or tel:)");
   }
 
   const allowed = ["https:", "http:", "mailto:", "tel:"];
   if (!allowed.includes(parsed.protocol)) {
-    throw new Error("Link must be an https, mailto, or tel URL");
+    throw new ConvexError("Link must be an https, mailto, or tel URL");
   }
   return parsed.toString();
 }

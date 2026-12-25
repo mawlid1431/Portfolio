@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
-import { api, getConvexClient } from "@/lib/convex";
-import { getSessionTokenHash } from "@/lib/session-server";
+import { api, getConvexClient } from "@/lib/server/convex";
+import { getSessionTokenHash } from "@/lib/server/session";
 
 export const runtime = "nodejs";
 

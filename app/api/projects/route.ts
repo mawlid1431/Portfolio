@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { errorMessage } from "@/lib/errors";
 import { createIdempotencyKey } from "@/lib/idempotency";
-import { api, getConvexClient } from "@/lib/convex";
-import { getSessionTokenHash } from "@/lib/session-server";
+import { api, getConvexClient } from "@/lib/server/convex";
+import { getSessionTokenHash } from "@/lib/server/session";
 
 export async function GET() {
   const tokenHash = await getSessionTokenHash();
@@ -9,9 +10,20 @@ export async function GET() {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const client = getConvexClient();
-  const projects = await client.query(api.projects.list, { tokenHash });
-  return NextResponse.json({ projects });
+  try {
+    const client = getConvexClient();
+    const projects = await client.query(api.projects.list, { tokenHash });
+    return NextResponse.json({ projects });
+  } catch (error) {
+    if (errorMessage(error, "") === "Unauthorized") {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
+    console.error("List-projects error:", error);
+    return NextResponse.json(
+      { error: "Failed to load projects." },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -51,7 +63,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, projectId });
   } catch (error) {
     console.error("Create-project error:", error);
-    const raw = error instanceof Error ? error.message : "";
+    const raw = errorMessage(error, "");
     // Surface validation feedback (e.g. URL scheme), hide internal errors.
     const safe = /required|URL|http|Unauthorized/i.test(raw)
       ? raw

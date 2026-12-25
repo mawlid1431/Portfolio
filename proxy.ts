@@ -4,9 +4,9 @@ import {
   applyApiCorsHeaders,
   apiCorsPreflightResponse,
   getAllowedOrigins,
-} from "@/lib/api-cors";
-import { SESSION_COOKIE } from "@/lib/session-cookie";
-import { ADMIN_PATH, isAdminDashboardPath, isAdminPath } from "@/lib/admin-path";
+} from "@/lib/server/api-cors";
+import { SESSION_COOKIE } from "@/lib/server/session-cookie";
+import { ADMIN_PATH, isAdminDashboardPath, isAdminPath } from "@/lib/admin/path";
 
 const isProd = process.env.NODE_ENV === "production";
 

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email/send";
 import {
   getEmailTemplatePreview,
   type EmailTemplateId,
-} from "@/lib/email-preview-data";
-import { api, getConvexClient } from "@/lib/convex";
-import { getSessionTokenHash } from "@/lib/session-server";
+} from "@/lib/email/preview-data";
+import { api, getConvexClient } from "@/lib/server/convex";
+import { getSessionTokenHash } from "@/lib/server/session";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;

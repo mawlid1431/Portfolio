@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import Hero from "@/components/Hero";
-import SeoIntro from "@/components/SeoIntro";
-import SeoExpertise from "@/components/SeoExpertise";
-import JsonLd from "@/components/JsonLd";
-import Stats from "@/components/Stats";
-import Pillars from "@/components/Pillars";
-import Work from "@/components/Work";
-import Services from "@/components/Services";
-import Testimonial from "@/components/Testimonial";
-import Faq from "@/components/Faq";
-import Finale from "@/components/Finale";
-import Footer from "@/components/Footer";
-import { fetchSiteImageMap, resolveSiteImage } from "@/lib/images-server";
-import { fetchPublicFaqs } from "@/lib/cms-server";
-import { fetchPublicProjects } from "@/lib/projects-server";
-import { buildFaqStructuredData } from "@/lib/seo-structured-data";
-import { seoLongDescription } from "@/lib/site-metadata";
+import Hero from "@/components/home/Hero";
+import SeoIntro from "@/components/home/SeoIntro";
+import SeoExpertise from "@/components/home/SeoExpertise";
+import JsonLd from "@/components/layout/JsonLd";
+import Stats from "@/components/home/Stats";
+import Pillars from "@/components/home/Pillars";
+import Work from "@/components/home/Work";
+import Services from "@/components/home/Services";
+import Testimonial from "@/components/home/Testimonial";
+import Faq from "@/components/home/Faq";
+import Finale from "@/components/layout/Finale";
+import Footer from "@/components/layout/Footer";
+import { fetchSiteImageMap, resolveSiteImage } from "@/lib/server/images";
+import { fetchPublicFaqs } from "@/lib/server/cms";
+import { fetchPublicProjects } from "@/lib/server/projects";
+import { buildFaqStructuredData } from "@/lib/seo/structured-data";
+import { seoLongDescription } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
   title: "Mowlid Haibe — Malitos · Devmalitos Portfolio",

@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import GlassButton from "@/components/GlassButton";
-import ThemeToggle from "@/components/ThemeToggle";
+import GlassButton from "@/components/ui/GlassButton";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminMobileNav from "@/components/admin/AdminMobileNav";
 import { IconBars } from "@/components/admin/AdminIcons";
@@ -17,9 +17,9 @@ import FaqPanel from "@/components/admin/FaqPanel";
 import SocialsPanel from "@/components/admin/SocialsPanel";
 import CvPanel from "@/components/admin/CvPanel";
 import SettingsPanel from "@/components/admin/SettingsPanel";
-import { ADMIN_NAV, type AdminTab } from "@/lib/admin-nav";
-import { useAdminSession } from "@/lib/admin-hooks";
-import { ADMIN_PATH } from "@/lib/admin-path";
+import { ADMIN_NAV, type AdminTab } from "@/lib/admin/nav";
+import { useAdminSession } from "@/lib/admin/hooks";
+import { ADMIN_PATH } from "@/lib/admin/path";
 
 export default function AdminDashboard() {
   const router = useRouter();

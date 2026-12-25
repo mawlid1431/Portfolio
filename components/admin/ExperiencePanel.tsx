@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import AdminModal from "./AdminModal";
+import AdminViewField from "./AdminViewField";
 import AdminEntityCard, { adminGridClass } from "./AdminEntityCard";
 import {
   btnGhost,
@@ -12,7 +13,8 @@ import {
   inputClass,
   labelClass,
   useAdminTokenHash,
-} from "@/lib/admin-hooks";
+} from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 
 type Draft = {
   role: string;
@@ -36,15 +38,6 @@ const empty: Draft = {
   sortOrder: 0,
 };
 
-function ViewField({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className={labelClass}>{label}</p>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-cream">{value}</p>
-    </div>
-  );
-}
-
 export default function ExperiencePanel() {
   const tokenHash = useAdminTokenHash();
   const items = useQuery(
@@ -60,7 +53,10 @@ export default function ExperiencePanel() {
   const [modalMode, setModalMode] = useState<ModalMode>("closed");
   const [viewItem, setViewItem] = useState<ExperienceItem | null>(null);
 
+  const [error, setError] = useState("");
+
   const closeModal = () => {
+    setError("");
     setModalMode("closed");
     setEditingId(null);
     setViewItem(null);
@@ -95,12 +91,17 @@ export default function ExperiencePanel() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!tokenHash) return;
-    if (editingId) {
-      await update({ tokenHash, experienceId: editingId, ...draft });
-    } else {
-      await create({ tokenHash, ...draft });
+    setError("");
+    try {
+      if (editingId) {
+        await update({ tokenHash, experienceId: editingId, ...draft });
+      } else {
+        await create({ tokenHash, ...draft });
+      }
+      closeModal();
+    } catch (err) {
+      setError(errorMessage(err, "Failed to save"));
     }
-    closeModal();
   };
 
   if (!tokenHash || items === undefined) {
@@ -158,12 +159,12 @@ export default function ExperiencePanel() {
       >
         {modalMode === "view" && viewItem ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <ViewField label="Role" value={viewItem.role} />
-            <ViewField label="Organization" value={viewItem.org} />
-            <ViewField label="Period" value={viewItem.period} />
-            <ViewField label="Sort order" value={String(viewItem.sortOrder)} />
+            <AdminViewField label="Role" value={viewItem.role} />
+            <AdminViewField label="Organization" value={viewItem.org} />
+            <AdminViewField label="Period" value={viewItem.period} />
+            <AdminViewField label="Sort order" value={String(viewItem.sortOrder)} />
             <div className="sm:col-span-2">
-              <ViewField label="Description" value={viewItem.text} />
+              <AdminViewField label="Description" value={viewItem.text} />
             </div>
           </div>
         ) : isFormOpen ? (
@@ -224,6 +225,7 @@ export default function ExperiencePanel() {
                 required
               />
             </div>
+            {error && <p className="text-xs text-red-400">{error}</p>}
           </form>
         ) : null}
       </AdminModal>

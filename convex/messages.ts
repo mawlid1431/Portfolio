@@ -1,5 +1,5 @@
 import type { Id } from "./_generated/dataModel";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { checkRateLimit } from "./lib/rateLimit";
 import { getSessionByToken, requireSession } from "./lib/session";
@@ -49,18 +49,18 @@ export const create = mutation({
     const budget = args.budget.trim();
     const message = args.message.trim();
     if (!name || !email || !message) {
-      throw new Error("Name, email, and message are required.");
+      throw new ConvexError("Name, email, and message are required.");
     }
     if (name.length > 120 || email.length > 254 || budget.length > 60 || message.length > 5000) {
-      throw new Error("One or more fields exceed the allowed length.");
+      throw new ConvexError("One or more fields exceed the allowed length.");
     }
     if (!EMAIL_RE.test(email)) {
-      throw new Error("Please provide a valid email address.");
+      throw new ConvexError("Please provide a valid email address.");
     }
 
     const allowed = await checkRateLimit(ctx, args.rateLimitKey, 5, 60 * 60 * 1000);
     if (!allowed) {
-      throw new Error("Too many messages sent. Please try again in an hour.");
+      throw new ConvexError("Too many messages sent. Please try again in an hour.");
     }
 
     const existingKey = await ctx.db

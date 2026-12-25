@@ -1,4 +1,4 @@
-import Footer from "@/components/Footer";
+import Footer from "@/components/layout/Footer";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionShell, { Container } from "@/components/ui/SectionShell";
 

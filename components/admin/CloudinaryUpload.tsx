@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cloudinaryUrl, cloudinaryVideoUrl } from "@/lib/cloudinary";
-import { useAdminSession } from "@/lib/admin-hooks";
+import { useAdminSession } from "@/lib/admin/hooks";
 import { adminButtonClass } from "./AdminButton";
 import { IconX } from "./AdminIcons";
 

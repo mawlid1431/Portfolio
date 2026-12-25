@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
-import { api, getConvexClient } from "@/lib/convex";
+import { api, getConvexClient } from "@/lib/server/convex";
 
 export const runtime = "nodejs";
 

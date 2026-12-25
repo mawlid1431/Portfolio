@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import EmailPreviewPanel from "@/components/admin/EmailPreviewPanel";
-import { useAdminSession } from "@/lib/admin-hooks";
-import { ADMIN_PATH, ADMIN_DASHBOARD_PATH } from "@/lib/admin-path";
+import { useAdminSession } from "@/lib/admin/hooks";
+import { ADMIN_PATH, ADMIN_DASHBOARD_PATH } from "@/lib/admin/path";
 
 export default function AdminEmailPreviewPage() {
   const router = useRouter();

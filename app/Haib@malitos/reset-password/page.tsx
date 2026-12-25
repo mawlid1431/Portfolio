@@ -3,11 +3,11 @@
 import { FormEvent, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import GlassButton from "@/components/GlassButton";
+import GlassButton from "@/components/ui/GlassButton";
 import Logo from "@/components/ui/Logo";
-import PasswordInput from "@/components/PasswordInput";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useSubmitLock } from "@/lib/useSubmitLock";
-import { ADMIN_PATH } from "@/lib/admin-path";
+import { ADMIN_PATH } from "@/lib/admin/path";
 
 const codeClass =
   "w-full rounded-xl border border-cream/15 bg-ink px-5 py-4 text-center text-2xl font-mono tracking-[0.45em] text-cream outline-none transition-colors focus:border-accent";

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { SESSION_COOKIE } from "@/lib/auth";
-import { api, getConvexClient } from "@/lib/convex";
-import { getSessionTokenHash } from "@/lib/session-server";
+import { SESSION_COOKIE } from "@/lib/server/auth";
+import { api, getConvexClient } from "@/lib/server/convex";
+import { getSessionTokenHash } from "@/lib/server/session";
 
 export async function POST() {
   const tokenHash = await getSessionTokenHash();

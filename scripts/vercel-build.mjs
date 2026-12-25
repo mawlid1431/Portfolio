@@ -6,16 +6,18 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { PROD_CONVEX_URL } from "./lib/convex-url.mjs";
 
-/** Production Convex URL (public — embedded in client bundle). */
-const PROD_CONVEX_URL =
-  "https://mellow-camel-842.eu-west-1.convex.cloud";
+/** Dev deployments that must never back a production build. */
+const DEV_CONVEX_DEPLOYMENTS = ["striped-starfish-858", "healthy-vulture-787"];
 
 const isVercel = process.env.VERCEL === "1";
 const deployKey = process.env.CONVEX_DEPLOY_KEY?.trim();
 const convexDeployment = process.env.CONVEX_DEPLOYMENT?.trim();
 let convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL?.trim() ?? "";
-const isDevConvexUrl = convexUrl.includes("striped-starfish-858");
+const isDevConvexUrl = DEV_CONVEX_DEPLOYMENTS.some((name) =>
+  convexUrl.includes(name),
+);
 
 function runBuildApp() {
   const result = spawnSync("bun", ["run", "build:app"], {

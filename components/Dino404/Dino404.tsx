@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import GlassButton from "@/components/GlassButton";
+import GlassButton from "@/components/ui/GlassButton";
 import Dino404Game from "./Dino404Game";
 import SectionBadge from "@/components/ui/SectionBadge";
 import { SectionGlow } from "@/components/ui/SectionShell";

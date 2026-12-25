@@ -4,7 +4,7 @@ import { FormEvent, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import GlassButton from "@/components/GlassButton";
+import GlassButton from "@/components/ui/GlassButton";
 import {
   btnDanger,
   btnGhost,
@@ -13,7 +13,8 @@ import {
   formatDate,
   labelClass,
   useAdminTokenHash,
-} from "@/lib/admin-hooks";
+} from "@/lib/admin/hooks";
+import { errorMessage } from "@/lib/errors";
 
 const ACCEPTED =
   ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -76,7 +77,7 @@ export default function CvPanel() {
       setSuccess("CV uploaded. It is now live on the site navbar.");
       if (inputRef.current) inputRef.current.value = "";
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to upload CV");
+      setError(errorMessage(err, "Failed to upload CV"));
     } finally {
       setUploading(false);
     }
