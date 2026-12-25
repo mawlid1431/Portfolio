@@ -9,6 +9,7 @@
     "build:local": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "bun test",
     "seed:images": "node scripts/seed-cloudinary.mjs",
     "seed:convex": "node scripts/seed-convex.mjs",
     "seed:admin": "node scripts/seed-admin.mjs",

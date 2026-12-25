@@ -9,6 +9,7 @@ import {
   rateLimitKey,
 } from "@/lib/server/auth";
 import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 async function handlePost(request: Request) {
@@ -57,7 +58,7 @@ async function handlePost(request: Request) {
 
     return NextResponse.json({ ok: true, admin });
   } catch (error) {
-    console.error("Login error:", error);
+    logRouteError("Login error", error);
     const raw = errorMessage(error, "");
     if (/Too many/i.test(raw)) {
       return NextResponse.json(

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 async function handleGet() {
@@ -26,7 +27,7 @@ async function handleGet() {
 
     return NextResponse.json({ admin, tokenHash });
   } catch (error) {
-    console.error("auth/me error:", error);
+    logRouteError("auth/me error", error);
     return NextResponse.json({ admin: null }, { status: 401 });
   }
 }

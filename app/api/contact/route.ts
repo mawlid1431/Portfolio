@@ -5,6 +5,7 @@ import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 import { sendEmail } from "@/lib/email/send";
 import { contactAdminEmail, contactUserEmail } from "@/lib/email/templates";
 import { createIdempotencyKey } from "@/lib/idempotency";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -99,7 +100,7 @@ async function handlePost(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Contact form error:", error);
+    logRouteError("Contact form error", error);
     const raw = errorMessage(error, "");
     if (/Too many/i.test(raw)) {
       return NextResponse.json(

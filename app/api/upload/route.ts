@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
 import { destroyCloudinaryAsset, uploadToCloudinary } from "@/lib/server/cloudinary";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -87,7 +88,7 @@ async function handlePost(request: Request) {
       resourceType: isVideo ? "video" : "image",
     });
   } catch (error) {
-    console.error("Upload error:", error);
+    logRouteError("Upload error", error);
     return NextResponse.json({ error: "Failed to upload file" }, { status: 500 });
   }
 }
@@ -120,7 +121,7 @@ async function handleDelete(request: Request) {
     const ok = await destroyCloudinaryAsset(publicId, resourceType);
     return NextResponse.json({ ok });
   } catch (error) {
-    console.error("Delete asset error:", error);
+    logRouteError("Delete asset error", error);
     return NextResponse.json(
       { error: "Failed to delete asset" },
       { status: 500 },

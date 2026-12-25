@@ -383,7 +383,7 @@ erDiagram
 
 ### Monitoring
 
-Wrap new API route handlers in `withTelemetry()` from `lib/server/logbrew.ts` to get traces in LogBrew.
+Wrap new API route handlers in `withTelemetry()` from `lib/server/logbrew.ts` to get traces in LogBrew. In its `catch`, use `logRouteError()`: refusals are logged as warnings, real failures as errors.
 
 ### Errors
 
@@ -652,6 +652,7 @@ bunx convex dev               bun dev
 | `bun run build:local` | Local Next.js build without Convex deploy |
 | `bun run start` | Serve production build |
 | `bun run lint` | ESLint |
+| `bun run test` | Unit tests (`*.test.ts`) |
 | `bun run seed:images` | Upload default images to Cloudinary |
 | `bun run seed:admin` | Create the first admin account |
 | `bun run seed:convex` | Import default CMS content |

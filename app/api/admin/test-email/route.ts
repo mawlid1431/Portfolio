@@ -6,6 +6,7 @@ import {
 } from "@/lib/email/preview-data";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -56,7 +57,7 @@ async function handlePost(request: Request) {
 
     return NextResponse.json({ ok: true, to, template: templateId });
   } catch (error) {
-    console.error("Test-email error:", error);
+    logRouteError("Test-email error", error);
     return NextResponse.json(
       { error: "Failed to send test email." },
       { status: 400 },

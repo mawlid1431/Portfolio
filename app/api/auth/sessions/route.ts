@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { Id } from "@/convex/_generated/dataModel";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 async function handleGet() {
@@ -36,7 +37,7 @@ async function handleDelete(request: Request) {
     // `?.`: a Convex deployment older than this route returns null here.
     return NextResponse.json({ ok: true, loggedOut: result?.loggedOut ?? false });
   } catch (error) {
-    console.error("Revoke-session error:", error);
+    logRouteError("Revoke-session error", error);
     return NextResponse.json(
       { error: "Failed to revoke session." },
       { status: 400 },

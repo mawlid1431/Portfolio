@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
 import { listCloudinaryAssets } from "@/lib/server/cloudinary";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -25,7 +26,7 @@ async function handleGet(request: Request) {
     const assets = await listCloudinaryAssets(type);
     return NextResponse.json({ assets });
   } catch (error) {
-    console.error("Media library error:", error);
+    logRouteError("Media library error", error);
     return NextResponse.json(
       { error: "Failed to load media library" },
       { status: 500 },

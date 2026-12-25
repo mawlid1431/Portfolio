@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -70,7 +71,7 @@ async function handlePost(request: Request) {
       cloudName,
     });
   } catch (error) {
-    console.error("Upload sign error:", error);
+    logRouteError("Upload sign error", error);
     return NextResponse.json({ error: "Failed to sign upload" }, { status: 500 });
   }
 }

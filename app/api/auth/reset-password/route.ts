@@ -3,6 +3,7 @@ import { errorMessage } from "@/lib/errors";
 import { rateLimitKey, resetTokenHash } from "@/lib/server/auth";
 import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 import { validatePasswordStrength } from "@/lib/password";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -58,7 +59,7 @@ async function handlePost(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Reset-password error:", error);
+    logRouteError("Reset-password error", error);
     const message = errorMessage(error, "Failed to reset password");
     if (/Too many/i.test(message)) {
       return NextResponse.json(

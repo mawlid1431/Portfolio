@@ -10,6 +10,7 @@ import { api, getConvexClient, convexServerSecret } from "@/lib/server/convex";
 import { sendEmail } from "@/lib/email/send";
 import { passwordResetCodeEmail } from "@/lib/email/templates";
 import { maskEmail } from "@/lib/email/mask-email";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -61,7 +62,7 @@ async function handlePost(request: Request) {
       maskedEmail: maskEmail(result?.email ?? email),
     });
   } catch (error) {
-    console.error("Forgot-password error:", error);
+    logRouteError("Forgot-password error", error);
     const message = errorMessage(error, "Failed to send reset email");
     if (message.includes("Too many")) {
       return NextResponse.json(

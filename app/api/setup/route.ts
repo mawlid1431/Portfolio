@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { api, getConvexClient } from "@/lib/server/convex";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 export const runtime = "nodejs";
@@ -68,7 +69,7 @@ async function handlePost(request: Request) {
 
     return NextResponse.json({ ok: true, adminId });
   } catch (error) {
-    console.error("Admin setup error:", error);
+    logRouteError("Admin setup error", error);
     // Generic response — don't reveal whether an admin already exists or leak
     // internal errors to an unauthenticated caller.
     return NextResponse.json(

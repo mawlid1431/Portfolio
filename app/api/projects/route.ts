@@ -3,6 +3,7 @@ import { errorMessage } from "@/lib/errors";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 async function handleGet() {
@@ -19,7 +20,7 @@ async function handleGet() {
     if (errorMessage(error, "") === "Unauthorized") {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
-    console.error("List-projects error:", error);
+    logRouteError("List-projects error", error);
     return NextResponse.json(
       { error: "Failed to load projects." },
       { status: 500 },
@@ -63,7 +64,7 @@ async function handlePost(request: Request) {
 
     return NextResponse.json({ ok: true, projectId });
   } catch (error) {
-    console.error("Create-project error:", error);
+    logRouteError("Create-project error", error);
     const raw = errorMessage(error, "");
     // Surface validation feedback (e.g. URL scheme), hide internal errors.
     const safe = /required|URL|http|Unauthorized/i.test(raw)

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { errorMessage } from "@/lib/errors";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 async function handlePost(request: Request) {
@@ -49,7 +50,7 @@ async function handlePost(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Change-password error:", error);
+    logRouteError("Change-password error", error);
     const raw = errorMessage(error, "");
     const safe =
       /incorrect|must be different|data breach|verify password safety|8 characters|200 characters|Unauthorized/i.test(

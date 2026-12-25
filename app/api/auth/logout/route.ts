@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/lib/server/auth";
 import { api, getConvexClient } from "@/lib/server/convex";
 import { getSessionTokenHash } from "@/lib/server/session";
+import { logRouteError } from "@/lib/server/log-error";
 import { withTelemetry } from "@/lib/server/logbrew";
 
 async function handlePost() {
@@ -13,7 +14,7 @@ async function handlePost() {
       await client.mutation(api.auth.logout, { tokenHash });
     } catch (error) {
       // Still clear the cookie below; the server session expires on its own.
-      console.error("Logout error:", error);
+      logRouteError("Logout error", error);
     }
   }
 
