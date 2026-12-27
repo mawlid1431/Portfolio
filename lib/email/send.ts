@@ -15,9 +15,9 @@ function getTransporter() {
     secure: false,
     auth: { user, pass },
     // Fail well inside the routes' 30s limit (nodemailer waits minutes by default).
-    connectionTimeout: 8_000,
-    greetingTimeout: 8_000,
-    socketTimeout: 12_000,
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 15_000,
   });
 }
 
@@ -41,6 +41,7 @@ export async function sendEmail({
   }
 
   if (relayEnabled()) {
+    // Callers log failures, with the reason the relay gave.
     await sendViaRelay({
       to,
       subject,
@@ -49,6 +50,7 @@ export async function sendEmail({
       name: "Malitos",
       replyTo: replyTo ?? from,
     });
+    console.info("[email] sent via relay");
     return;
   }
 
@@ -62,4 +64,5 @@ export async function sendEmail({
     text,
     html,
   });
+  console.info("[email] sent via smtp");
 }

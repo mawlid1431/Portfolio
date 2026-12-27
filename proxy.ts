@@ -42,7 +42,16 @@ function buildCsp(nonce: string): string {
 }
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+
+  // One address for visitors and search engines: www goes to the bare domain.
+  const host = request.headers.get("host") ?? "";
+  if (host.startsWith("www.")) {
+    return NextResponse.redirect(
+      new URL(`${pathname}${search}`, `https://${host.slice(4)}`),
+      308,
+    );
+  }
 
   // Per-request nonce for the CSP. Web Crypto is available in the edge runtime.
   const nonce = btoa(

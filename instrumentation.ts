@@ -13,7 +13,7 @@ const registerLogBrew = createLogBrewNextRegister({
 /** Sends server warnings, errors and crashes to LogBrew. Off without a key. */
 export async function register() {
   await registerLogBrew();
-  if (process.env.RENDER) {
+  if (process.env.NODE_ENV === "production") {
     const { relayEnabled } = await import("@/lib/email/relay");
     console.info(`[email] mode: ${relayEnabled() ? "relay" : "smtp"}`);
   }

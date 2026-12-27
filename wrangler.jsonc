@@ -6,6 +6,12 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "devmalitos" }],
+  "routes": [
+    { "pattern": "malitos.tech", "custom_domain": true },
+    { "pattern": "www.malitos.tech", "custom_domain": true }
+  ],
+  // Keeps the free *.workers.dev address working alongside the domain.
+  "workers_dev": true,
   "observability": { "enabled": true },
   // Settings and secrets added in the dashboard survive a deploy.
   "keep_vars": true

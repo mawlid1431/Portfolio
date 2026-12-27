@@ -897,19 +897,17 @@ flowchart LR
 
 # Part 9 — Deployment
 
-## 9.0 Current hosting: Render + Cloudflare
+## 9.0 Current hosting: Cloudflare
 
-One codebase, deployed twice:
+| Part | Host |
+|------|------|
+| Pages and `/api/*` | Cloudflare Worker (`wrangler.jsonc`), Free plan |
+| Database | Convex |
+| Email | Gmail Apps Script relay (`lib/email/relay.ts`) |
 
-| Part | Host | Serves |
-|------|------|--------|
-| Backend | Render web service | `/api/*` |
-| Site | Cloudflare Worker (`wrangler.jsonc`) | Pages and assets; forwards `/api/*` to Render |
-| Database | Convex | Unchanged |
+Render is **optional**: set `BACKEND_URL` and Cloudflare forwards `/api/*` there instead (`lib/server/backend-proxy.ts`).
 
-Browsers only talk to the site's domain, so login cookies work as before (`lib/server/backend-proxy.ts`).
-
-**Render** — region Singapore, health check `/api/health`
+**Render (optional)** — region Singapore, health check `/api/health`
 
 - Build: `bun install --frozen-lockfile && bun run build:app`
 - Start: `bun run start`
@@ -921,7 +919,8 @@ Browsers only talk to the site's domain, so login cookies work as before (`lib/s
 
 - Build: `bun run build:cloudflare` · Deploy: `bun run deploy:cloudflare`
 - Build variables: every `NEXT_PUBLIC_*` value and `GOOGLE_SITE_VERIFICATION`
-- Runtime: `BACKEND_URL` (the Render address) and `BACKEND_PROXY_SECRET` (same value as on Render)
+- Secrets (`wrangler secret put NAME`): `CONVEX_SERVER_SECRET`, `ADMIN_SETUP_KEY`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `SMTP_*`, `CONTACT_TO`, `MAIL_RELAY_URL`, `MAIL_RELAY_SECRET`, `LOGBREW_SERVER_API_KEY`, `GOOGLE_SITE_VERIFICATION`
+- Only with Render: `BACKEND_URL` and `BACKEND_PROXY_SECRET` (same value as on Render)
 
 The Vercel steps below are kept for reference.
 
