@@ -35,6 +35,27 @@ test("the backend sees the visitor's IP, not the proxy's", () => {
   assert.equal(getClientIp(new Request("https://b.example", { headers })), "203.0.113.7");
 });
 
+test("Cloudflare's visitor IP counts only when running on Cloudflare", () => {
+  const call = () =>
+    getClientIp(
+      new Request("https://site.example.com", {
+        headers: { "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "198.51.100.9" },
+      }),
+    );
+  assert.equal(call(), "198.51.100.9");
+
+  const real = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { userAgent: "Cloudflare-Workers" },
+  });
+  try {
+    assert.equal(call(), "203.0.113.7");
+  } finally {
+    if (real) Object.defineProperty(globalThis, "navigator", real);
+  }
+});
+
 test("a visitor cannot choose their own IP", () => {
   const spoofed = {
     "x-malitos-client-ip": "1.2.3.4",

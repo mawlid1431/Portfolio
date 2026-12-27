@@ -15,7 +15,13 @@ export function deploymentContext(): TelemetryContext | undefined {
     };
   }
 
-  const environment = process.env.VERCEL_ENV;
+  // Vercel says so at run time; for Cloudflare next.config.ts records it at build.
+  const environment =
+    process.env.VERCEL_ENV || process.env.NEXT_PUBLIC_DEPLOY_ENV;
   if (!environment) return undefined;
-  return { schemaVersion: 1, resource: { deployment: { environment } } };
+  const release = process.env.NEXT_PUBLIC_DEPLOY_RELEASE;
+  return {
+    schemaVersion: 1,
+    resource: { deployment: { environment, ...(release ? { release } : {}) } },
+  };
 }

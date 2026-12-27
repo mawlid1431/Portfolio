@@ -20,6 +20,13 @@ export function getClientIp(request: Request): string {
   const viaFrontend = forwardedClientIp(request);
   if (viaFrontend) return viaFrontend;
 
+  // Cloudflare overwrites this header on every request, so it is trusted only
+  // when this code is itself running on Cloudflare.
+  if (globalThis.navigator?.userAgent === "Cloudflare-Workers") {
+    const ip = request.headers.get("cf-connecting-ip");
+    if (ip) return ip;
+  }
+
   const vercel = request.headers.get("x-vercel-forwarded-for");
   if (vercel) return vercel.split(",")[0]?.trim() || "unknown";
 
