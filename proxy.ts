@@ -5,6 +5,7 @@ import {
   apiCorsPreflightResponse,
   getAllowedOrigins,
 } from "@/lib/server/api-cors";
+import { backendHeaders, backendTarget } from "@/lib/server/backend-proxy";
 import { SESSION_COOKIE } from "@/lib/server/session-cookie";
 import { ADMIN_PATH, isAdminDashboardPath, isAdminPath } from "@/lib/admin/path";
 
@@ -55,7 +56,19 @@ export function proxy(request: NextRequest) {
     if (request.method === "OPTIONS") {
       return apiCorsPreflightResponse(request, allowedOrigins);
     }
-    return applyApiCorsHeaders(NextResponse.next(), request, allowedOrigins);
+    const backend = backendTarget(request);
+    const response = backend
+      ? NextResponse.rewrite(backend, { request: { headers: backendHeaders(request) } })
+      : NextResponse.next();
+    return applyApiCorsHeaders(response, request, allowedOrigins);
+  }
+
+  // The Render backend only serves /api; pages live on the main site.
+  if (process.env.API_ONLY === "true") {
+    const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    return site
+      ? NextResponse.redirect(new URL(pathname, site), 307)
+      : new NextResponse("Not found", { status: 404 });
   }
 
   // Some apps percent-encode "@" (%40); send those to the canonical admin URL.

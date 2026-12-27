@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/seo/site-metadata";
 import { fetchPublicProjects } from "@/lib/server/projects";
 
-/** Refresh hourly so projects added in the admin appear without a redeploy. */
-export const revalidate = 3600;
+/** Built per request so projects added in the admin appear without a redeploy. */
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();

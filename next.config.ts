@@ -22,7 +22,22 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "off" },
 ];
 
+/** What the build host says it is building, for labelling analytics and errors. */
+const deployEnv =
+  process.env.VERCEL_ENV ??
+  (process.env.WORKERS_CI
+    ? process.env.WORKERS_CI_BRANCH === "main"
+      ? "production"
+      : "preview"
+    : "");
+const deployRelease =
+  process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? "";
+
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_DEPLOY_ENV: deployEnv,
+    NEXT_PUBLIC_DEPLOY_RELEASE: deployRelease,
+  },
   turbopack: {
     root: __dirname,
   },

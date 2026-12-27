@@ -29,7 +29,16 @@ test("the live site is labelled production even with a copied local label", asyn
   );
 });
 
-test("outside Vercel the local label is left to the SDK", () => {
+test("Render is labelled production with its commit", () => {
+  process.env.RENDER = "true";
+  process.env.RENDER_GIT_COMMIT = "abc";
+  assert.deepEqual(deploymentContext()?.resource?.deployment, {
+    environment: "production",
+    release: "abc",
+  });
+});
+
+test("when not hosted the local label is left to the SDK", () => {
   delete process.env.VERCEL_ENV;
   assert.equal(deploymentContext(), undefined);
 });

@@ -897,6 +897,34 @@ flowchart LR
 
 # Part 9 — Deployment
 
+## 9.0 Current hosting: Render + Cloudflare
+
+One codebase, deployed twice:
+
+| Part | Host | Serves |
+|------|------|--------|
+| Backend | Render web service | `/api/*` |
+| Site | Cloudflare Worker (`wrangler.jsonc`) | Pages and assets; forwards `/api/*` to Render |
+| Database | Convex | Unchanged |
+
+Browsers only talk to the site's domain, so login cookies work as before (`lib/server/backend-proxy.ts`).
+
+**Render** — region Singapore, health check `/api/health`
+
+- Build: `bun install --frozen-lockfile && bun run build:app`
+- Start: `bun run start`
+- Settings: run `bun run prepare:render`, then paste `.env.render.import` into **Add from .env**
+- `API_ONLY=true` makes it redirect pages to the main site
+- The Free plan blocks SMTP. Set `MAIL_RELAY_URL` and `MAIL_RELAY_SECRET` to send through a Gmail Apps Script (`lib/email/relay.ts`)
+
+**Cloudflare** — Workers Builds
+
+- Build: `bun run build:cloudflare` · Deploy: `bun run deploy:cloudflare`
+- Build variables: every `NEXT_PUBLIC_*` value and `GOOGLE_SITE_VERIFICATION`
+- Runtime: `BACKEND_URL` (the Render address) and `BACKEND_PROXY_SECRET` (same value as on Render)
+
+The Vercel steps below are kept for reference.
+
 ## 9.1 Deploy to Vercel (step-by-step)
 
 ### Step 1 — Push to GitHub

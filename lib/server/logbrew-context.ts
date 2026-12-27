@@ -1,10 +1,20 @@
 import type { TelemetryContext } from "@logbrew/sdk";
 
 /**
- * On Vercel, label events with Vercel's own environment name. The SDK would
+ * When hosted, label events from what the host says about itself. The SDK would
  * otherwise prefer LOGBREW_ENVIRONMENT, which is a label for local development.
  */
 export function deploymentContext(): TelemetryContext | undefined {
+  if (process.env.RENDER) {
+    const environment =
+      process.env.IS_PULL_REQUEST === "true" ? "preview" : "production";
+    const release = process.env.RENDER_GIT_COMMIT;
+    return {
+      schemaVersion: 1,
+      resource: { deployment: { environment, ...(release ? { release } : {}) } },
+    };
+  }
+
   const environment = process.env.VERCEL_ENV;
   if (!environment) return undefined;
   return { schemaVersion: 1, resource: { deployment: { environment } } };

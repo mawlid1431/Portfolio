@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { relayEnabled, sendViaRelay } from "./relay";
 
 function getTransporter() {
   const user = process.env.SMTP_USER;
@@ -37,6 +38,18 @@ export async function sendEmail({
 
   if (!from) {
     throw new Error("SMTP_FROM is not configured");
+  }
+
+  if (relayEnabled()) {
+    await sendViaRelay({
+      to,
+      subject,
+      text,
+      html,
+      name: "Malitos",
+      replyTo: replyTo ?? from,
+    });
+    return;
   }
 
   const transporter = getTransporter();

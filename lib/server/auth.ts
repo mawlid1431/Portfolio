@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "crypto";
+import { forwardedClientIp } from "./backend-proxy";
 
 export { SESSION_COOKIE } from "./session-cookie";
 
@@ -16,6 +17,9 @@ export function getClientIp(request: Request): string {
   // one appended by our own trusted proxy), never the client-controlled
   // left-most value, which is spoofable and would let attackers rotate the
   // rate-limit bucket per request.
+  const viaFrontend = forwardedClientIp(request);
+  if (viaFrontend) return viaFrontend;
+
   const vercel = request.headers.get("x-vercel-forwarded-for");
   if (vercel) return vercel.split(",")[0]?.trim() || "unknown";
 
